@@ -1,6 +1,8 @@
 // The trading screen's data: which pairs and timeframes exist, how much of
 // each the chart shows, and the limits on drawings. Pure and client-safe.
 
+import type { Locale } from "@/lib/i18n/locale"
+
 /**
  * The pairs on the live chart, in the order the picker lists them. All real
  * historical data: the first six from the MT4 export, EURAUD, GBPCAD and
@@ -10,6 +12,26 @@
  */
 export const LIVE_PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "EURJPY", "GBPCAD", "EURAUD", "GBPNZD"] as const
 export type LivePair = (typeof LIVE_PAIRS)[number]
+
+/**
+ * Per pair, everything that differs between pairs on the chart: the decimals
+ * of its prices. scripts/build-live-data.mjs detects them from the data (the
+ * most decimals among the first 1,000 closes, falling back to 3 for JPY pairs
+ * and 5 for the rest) and stores prices at that precision; the detection gives
+ * exactly these. Used for display only (axis, legend, readout): nothing is
+ * computed at this precision.
+ */
+export const PAIR_CONFIG: Record<LivePair, { digits: number }> = {
+  EURUSD: { digits: 5 },
+  GBPUSD: { digits: 5 },
+  USDJPY: { digits: 3 },
+  AUDUSD: { digits: 5 },
+  USDCAD: { digits: 5 },
+  EURJPY: { digits: 3 },
+  GBPCAD: { digits: 5 },
+  EURAUD: { digits: 5 },
+  GBPNZD: { digits: 5 },
+}
 
 export const TIMEFRAMES = ["M15", "M30", "H1", "H4"] as const
 export type Timeframe = (typeof TIMEFRAMES)[number]
@@ -33,6 +55,13 @@ export const CHART = {
   ZOOM_STEP: 1.2,
   /** Empty candle slots kept right of the last candle, room to draw into the future. */
   RIGHT_SLOTS: 14,
+  /**
+   * Closed candles read before the first one sent, so EMA 50 and RSI 14 have
+   * settled by then. Server side only: these candles never reach the browser.
+   */
+  WARMUP: 300,
+  /** Height of the RSI panel under the chart, in pixels. */
+  RSI_HEIGHT: 120,
 } as const
 
 export const DRAWINGS = {
@@ -48,10 +77,18 @@ export const DRAWINGS = {
 export const WEEK = 7 * 86_400
 
 /**
- * The drawing tools' tutorial video. Not made yet: `src` null shows a
- * placeholder. `id` is stored in demo_tips_seen once watched.
+ * The drawing tools' tutorial video, one recording per language (public/
+ * tutorial/, 1920×1080 H.264, about 9 MB each). A locale missing here, or
+ * `src` null, shows the placeholder. `id` is stored in demo_tips_seen once
+ * watched.
  */
-export const TUTORIAL_VIDEO = { id: "tools-video", src: null as string | null } as const
+export const TUTORIAL_VIDEO = {
+  id: "tools-video",
+  src: {
+    id: "/tutorial/tutorial-tryrex-id.mp4",
+    en: "/tutorial/tutorial-tryrex-en.mp4",
+  } as Partial<Record<Locale, string>> | null,
+} as const
 
 /** Seconds in one M15 candle, the engine's unit: every timeframe is built from these. */
 export const M15 = 900
