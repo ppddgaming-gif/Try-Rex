@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response
 
   const access = await getAccess(auth.userId)
-  if (!access.open) return errorJson(msg("unlock.hint", { needed: access.unlock.needed, sessions: access.unlock.sessions }), 403)
+  if (!access.open) return errorJson(msg("unlock.hint", { needed: access.unlock.needed, passed: access.unlock.passed }), 403)
 
   const action = auth.body.action ?? "open"
   const result =

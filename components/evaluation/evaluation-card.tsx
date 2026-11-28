@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, BrainCircuit, LineChart } from "lucide-react"
+import { ArrowRight, BookOpen, BrainCircuit } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Card } from "@/components/card"
 import type { Unlock } from "@/lib/demo/access"
@@ -18,10 +18,12 @@ export function EvaluationCard({ open, unlock, counts }: { open: boolean; unlock
     body = (
       <>
         <p className="mt-4 font-mono text-2xl font-bold text-faint">—</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t("lockedHint", { sessions: unlock.sessions, needed: unlock.needed })}</p>
-        <Link href="/trading-game" className="btn btn-sm btn-ghost mt-4 self-start">
-          <LineChart className="h-4 w-4" aria-hidden="true" /> {t("play")}
-        </Link>
+        <p className="mt-1 text-sm text-muted-foreground">{t("lockedHint", { passed: unlock.passed, needed: unlock.needed })}</p>
+        {unlock.next !== null && (
+          <Link href={`/belajar/ujian/${unlock.next}`} className="btn btn-sm btn-ghost mt-4 self-start">
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> {t("goToExam", { n: unlock.next })}
+          </Link>
+        )}
       </>
     )
   } else if (counts.ready > 0) {

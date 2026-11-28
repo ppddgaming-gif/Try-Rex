@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { Card } from "@/components/card"
-import { SessionsLockedCard } from "@/components/akun-latihan/locked-card"
+import { ExamsLockedCard } from "@/components/akun-latihan/locked-card"
 import { EvaluationPicker, type PickerMonth } from "@/components/evaluation/evaluation-picker"
 import { EmptyState } from "@/components/progress/empty-state"
 import { llmConfigured } from "@/lib/ai/groq"
@@ -56,14 +56,14 @@ export default async function AiEvaluationPage({ searchParams }: { searchParams:
     )
   }
 
-  // The journal comes from the Demo Account, which opens after the Trading
-  // Game sessions: show how far along the player is instead of an empty list.
+  // The journal comes from the Demo Account, which opens after the Belajar
+  // 101 exams: show how far along the player is instead of an empty list.
   const access = await getAccess(user.id)
   if (!access.open) {
     return shell(
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t("lockedLead")}</p>
-        <SessionsLockedCard unlock={access.unlock} />
+        <ExamsLockedCard unlock={access.unlock} />
       </div>,
     )
   }

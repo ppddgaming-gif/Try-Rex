@@ -59,8 +59,8 @@ describe("every tour step points at something that exists", () => {
 })
 
 const contexts: TourContext[] = [
-  { name: "Budi", unlock: { sessions: 1, needed: 3, open: false } },
-  { name: "Budi", unlock: { sessions: 3, needed: 3, open: true } },
+  { name: "Budi", unlock: { passed: 1, needed: 3, open: false } },
+  { name: "Budi", unlock: { passed: 3, needed: 3, open: true } },
   { name: null, unlock: null },
 ]
 
@@ -110,8 +110,8 @@ describe("tour definitions", () => {
     }
   })
 
-  it("the welcome tour ends by sending the player to the Trading Game", () => {
-    expect(tourById("welcome")?.finish).toEqual({ href: "/trading-game" })
+  it("the welcome tour ends by sending the player to Belajar 101", () => {
+    expect(tourById("welcome")?.finish).toEqual({ href: "/belajar" })
   })
 })
 
@@ -129,8 +129,8 @@ describe("the welcome tour's copy follows the player", () => {
     expect(title("hello", ctx)).toBe(expected)
   })
   it.each([
-    [{ sessions: 1, needed: 3, open: false }, "(1/3)"],
-    [{ sessions: 3, needed: 3, open: true }, "Sudah terbuka untukmu."],
+    [{ passed: 1, needed: 3, open: false }, "(1/3)"],
+    [{ passed: 3, needed: 3, open: true }, "Sudah terbuka untukmu."],
   ])("Akun Demo with %o says %s", (unlock, phrase) => {
     expect(text("demo", { name: "Budi", unlock })).toContain(phrase)
   })
@@ -141,7 +141,6 @@ describe("the welcome tour's copy follows the player", () => {
 
 describe("tourForPath", () => {
   it.each([
-    ["/trading-game", "trading-game"],
     ["/dashboard", "dashboard"],
     ["/belajar", "belajar"],
     ["/belajar/candlestick", null],
@@ -173,7 +172,7 @@ describe("seen lists", () => {
   })
 
   it("uploads only what the account doesn't have", () => {
-    expect(unsynced(["welcome", "trading-game"], ["welcome"])).toEqual(["trading-game"])
+    expect(unsynced(["welcome", "belajar"], ["welcome"])).toEqual(["belajar"])
     expect(unsynced([], ["welcome"])).toEqual([])
   })
 })

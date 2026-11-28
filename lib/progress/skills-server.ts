@@ -1,7 +1,6 @@
 import "server-only"
 import type { CheckId } from "@/lib/demo/disiplin"
-import { challenges, type Decision } from "@/lib/mock-data"
-import { disiplinSamples, evaluationSamples, gameSamples, skillMeters, type SkillMeters, type SkillSample, type SkillSource } from "@/lib/progress/skills"
+import { disiplinSamples, evaluationSamples, skillMeters, type SkillMeters, type SkillSample, type SkillSource } from "@/lib/progress/skills"
 import { COMPETENCIES, type CompetencyKey } from "@/lib/progress/types"
 import { createClient } from "@/lib/supabase/server"
 
@@ -12,14 +11,11 @@ import { createClient } from "@/lib/supabase/server"
 /** More rows than any meter's window needs, newest first. */
 const LIMIT = 200
 
-const questions = new Map(challenges.map((c) => [c.id, c]))
-const isDecision = (v: unknown): v is Decision => v === "buy" || v === "sell" || v === "wait"
 const isSkill = (v: unknown): v is CompetencyKey => (COMPETENCIES as readonly unknown[]).includes(v)
 
 export async function loadSkills(userId: string): Promise<SkillMeters> {
   const supabase = await createClient()
-  const [attempts, trades, evaluations, asesmen] = await Promise.all([
-    supabase.from("practice_attempts").select("scenario_id, decision, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(LIMIT),
+  const [trades, evaluations, asesmen] = await Promise.all([
     supabase
       .from("demo_trades")
       .select("checks, closed_at")
@@ -42,11 +38,6 @@ export async function loadSkills(userId: string): Promise<SkillMeters> {
     for (const s of scored) samples.push({ ...s, source, at })
   }
 
-  // The question is rebuilt here from its id; only what its visible candles show is used.
-  for (const r of attempts.error ? [] : attempts.data) {
-    const q = questions.get(String(r.scenario_id))
-    if (q && isDecision(r.decision)) add("game", r.created_at, gameSamples({ decision: r.decision, trend: q.facts.trend, rangePos: q.facts.rangePos }))
-  }
   for (const r of trades.error ? [] : trades.data) add("demo", r.closed_at, disiplinSamples(r.checks as Partial<Record<CheckId, boolean>> | null))
   for (const r of evaluations.error ? [] : evaluations.data) {
     add("ai", r.created_at, evaluationSamples({ risk: r.score_risk, sl: r.score_sl, rr: r.score_rr, entry: r.score_entry }))

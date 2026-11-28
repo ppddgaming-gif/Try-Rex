@@ -4,7 +4,7 @@ import { AccountEnd } from "@/components/akun-latihan/account-end"
 import { CreateAccount } from "@/components/akun-latihan/create-account"
 import { DemoTabs } from "@/components/akun-latihan/demo-tabs"
 import { RequiredLesson } from "@/components/akun-latihan/intro-lesson"
-import { GuestLockedCard, SessionsLockedCard } from "@/components/akun-latihan/locked-card"
+import { GuestLockedCard, ExamsLockedCard } from "@/components/akun-latihan/locked-card"
 import { NotReadyCard } from "@/components/akun-latihan/not-ready"
 import { getCurrentUser } from "@/lib/auth"
 import { ACCOUNT } from "@/lib/demo/config"
@@ -19,7 +19,8 @@ import { buildView } from "@/lib/demo/view"
 import { liveView, syncLive } from "@/lib/live/engine"
 
 /**
- * One route, in order: sign in → finish 3 game sessions → create Akun #1 →
+ * One route, in order: sign in → pass the Belajar 101 exams of levels 1–3 →
+ * create Akun #1 →
  * pass the required lesson → the account's dashboard. When an account runs
  * out (or is reset), the same route walks through Rex's review, the risk
  * lesson and the next account. Each step is decided on the server from the
@@ -31,7 +32,7 @@ export default async function AkunLatihanPage() {
 
   const [access, state] = await Promise.all([getAccess(user.id), loadDemoState(user.id)])
   if (!state.ready) return <NotReadyCard />
-  if (!access.open) return <SessionsLockedCard unlock={access.unlock} />
+  if (!access.open) return <ExamsLockedCard unlock={access.unlock} />
   const startingBalance = usd(ACCOUNT.STARTING_BALANCE)
   const tLessons = await getTranslations("demo.lessons")
   if (state.accountCount === 0) return <CreateAccount startingBalance={startingBalance} leverage={ACCOUNT.LEVERAGE} />

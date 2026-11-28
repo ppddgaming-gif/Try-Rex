@@ -1,5 +1,4 @@
 import { ACCOUNT, UNLOCK } from "@/lib/demo/config"
-import { FUTURE } from "@/lib/game-logic"
 import { EXAM } from "@/lib/learn/exam/engine"
 import { msg, type Msg } from "@/lib/i18n/translator"
 
@@ -12,14 +11,14 @@ import { msg, type Msg } from "@/lib/i18n/translator"
 // <tour>.finish and <tour>.steps.<step>.title / .text. Rex speaks: at most
 // two short sentences per step.
 
-export type TourId = "welcome" | "trading-game" | "dashboard" | "belajar" | "akun-latihan" | "pengaturan"
+export type TourId = "welcome" | "dashboard" | "belajar" | "akun-latihan" | "pengaturan"
 
 /** What a step's text may mention about the player. */
 export type TourContext = {
   /** Display name, or null for a guest. */
   name: string | null
-  /** Akun Demo's unlock: finished game sessions out of those needed; null for a guest. */
-  unlock: { sessions: number; needed: number; open: boolean } | null
+  /** Akun Demo's unlock: Belajar 101 exams on record out of those needed; null for a guest. */
+  unlock: { passed: number; needed: number; open: boolean } | null
 }
 
 export type TourStep = {
@@ -60,22 +59,21 @@ export const TOURS: Tour[] = [
     page: null,
     paths: [],
     account: false,
-    finish: { href: "/trading-game" },
+    finish: { href: "/belajar" },
     steps: [
       {
         id: "hello",
         targets: nav("dashboard"),
         copy: (c) => (c.name ? { title: msg("welcome.steps.hello.titleNamed", { name: c.name }) } : {}),
       },
-      { id: "game", targets: nav("trading-game") },
       {
         id: "demo",
         targets: nav("akun-latihan"),
         copy: (c) => {
           const balance = ACCOUNT.STARTING_BALANCE
-          if (!c.unlock) return { text: msg("welcome.steps.demo.textGuest", { balance, sessions: UNLOCK.GAME_SESSIONS }) }
+          if (!c.unlock) return { text: msg("welcome.steps.demo.textGuest", { balance, needed: UNLOCK.EXAM_LEVELS }) }
           if (c.unlock.open) return { text: msg("welcome.steps.demo.textOpen", { balance }) }
-          return { text: msg("welcome.steps.demo.textLocked", { balance, sessions: c.unlock.sessions, needed: c.unlock.needed }) }
+          return { text: msg("welcome.steps.demo.textLocked", { balance, passed: c.unlock.passed, needed: c.unlock.needed }) }
         },
       },
       { id: "learn", targets: nav("belajar") },
@@ -84,33 +82,15 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: "trading-game",
-    page: "/trading-game",
-    paths: ["/trading-game"],
-    account: false,
-    steps: [
-      { id: "pair", targets: ["game-pair"] },
-      { id: "chart", targets: ["game-chart"] },
-      { id: "situation", targets: ["game-situation"] },
-      { id: "decision", targets: ["game-decision"] },
-      { id: "submit", targets: ["game-submit"], copy: () => ({ text: msg("trading-game.steps.submit.text", { n: FUTURE }) }) },
-      { id: "progress", targets: ["game-progress"] },
-      { id: "level", targets: ["game-level"] },
-    ],
-  },
-  {
     id: "dashboard",
     page: "/dashboard",
     paths: ["/dashboard"],
     account: true,
     steps: [
-      { id: "stats", targets: ["dash-stats"] },
-      { id: "goal", targets: ["dash-goal"] },
-      { id: "streak", targets: ["dash-streak", "dash-streak-mobile"] },
-      { id: "calendar", targets: ["dash-calendar"] },
+      { id: "level", targets: ["dash-level", "profile-card"] },
       { id: "skills", targets: ["dash-skills"] },
-      { id: "activity", targets: ["dash-activity"] },
-      { id: "challenge", targets: ["dash-challenge"] },
+      { id: "lesson", targets: ["dash-lesson"] },
+      { id: "evaluation", targets: ["dash-evaluation"] },
     ],
   },
   {

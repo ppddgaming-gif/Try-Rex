@@ -1,11 +1,9 @@
 import { ACCOUNT, DISIPLIN, UNLOCK } from "@/lib/demo/config"
 import { CHECK_IDS } from "@/lib/demo/disiplin"
-import { FUTURE, HISTORY } from "@/lib/game-logic"
 import { GLOSSARY } from "@/lib/glossary"
 import { LESSONS, LEVELS } from "@/lib/learn/content"
 import { EXAM } from "@/lib/learn/exam/engine"
 import { LIVE_PAIRS, TIMEFRAMES } from "@/lib/live/config"
-import { challenges } from "@/lib/mock-data"
 import { QUESTIONS } from "@/lib/onboarding"
 
 // Every product number the landing page quotes, read from the code that
@@ -18,12 +16,7 @@ export const FACTS = {
   lessons: LESSONS.length,
   examQuestions: EXAM.QUESTIONS,
   examPass: EXAM.PASS,
-  questions: challenges.length,
-  gamePairs: new Set(challenges.map((c) => c.pair)).size,
-  history: HISTORY,
-  future: FUTURE,
-  round: UNLOCK.ANSWERS_PER_SESSION,
-  sessions: UNLOCK.GAME_SESSIONS,
+  unlockLevels: UNLOCK.EXAM_LEVELS,
   balance: ACCOUNT.STARTING_BALANCE,
   livePairs: LIVE_PAIRS.length,
   timeframes: TIMEFRAMES.length,

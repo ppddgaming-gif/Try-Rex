@@ -16,7 +16,7 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  // Null for guests: /trading-game and /ai-evaluation are open without an
+  // Null for guests: /belajar and /ai-evaluation are open without an
   // account, and the profile card then shows "Tamu" with sign-in buttons.
   const user = await getCurrentUser()
   // A Google or GitHub account agrees to the privacy policy first.
@@ -25,15 +25,15 @@ export default async function AppLayout({
     ? { name: user.displayName, username: user.username, avatarUrl: user.avatarUrl }
     : null
 
-  // Akun Latihan opens after the Trading Game sessions; the sidebar says how
-  // far along the player is. Counted on the server.
+  // Akun Latihan opens after the Belajar 101 exams of levels 1–3 are on
+  // record; the sidebar says how far along the player is. Read on the server.
   const access = user ? await getAccess(user.id) : null
   const [tNav, tDemo] = await Promise.all([getTranslations("nav"), getTranslations("demo")])
   const locks: NavLocks = {
     "/akun-latihan": !user
       ? tNav("signInToOpen")
       : access && !access.open
-        ? tDemo("unlock.hint", { needed: access.unlock.needed, sessions: access.unlock.sessions })
+        ? tDemo("unlock.hint", { needed: access.unlock.needed, passed: access.unlock.passed })
         : undefined,
   }
 
@@ -45,7 +45,7 @@ export default async function AppLayout({
       serverSeen={user?.toursSeen ?? null}
       context={{
         name: user?.displayName ?? null,
-        unlock: access ? { sessions: access.unlock.sessions, needed: access.unlock.needed, open: access.open } : null,
+        unlock: access ? { passed: access.unlock.passed, needed: access.unlock.needed, open: access.open } : null,
       }}
     >
       <div className="flex min-h-screen">

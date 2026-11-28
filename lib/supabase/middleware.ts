@@ -10,7 +10,7 @@ const matches = (path: string, list: string[]) => list.some((p) => path === p ||
 
 /**
  * Runs from the root proxy.ts on every page request. Refreshes the Supabase
- * session cookie and applies the route rules above. /trading-game,
+ * session cookie and applies the route rules above. /belajar,
  * /ai-evaluation and /start are deliberately open to guests.
  */
 export async function updateSession(request: NextRequest) {

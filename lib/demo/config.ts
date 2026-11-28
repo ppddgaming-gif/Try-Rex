@@ -211,10 +211,11 @@ export const COUNTING = {
 } as const
 
 export const UNLOCK = {
-  /** Trading Game rounds needed to open Akun Latihan. */
-  GAME_SESSIONS: 3,
-  /** Answers per round; sessions = answers ÷ this, counted on the server. */
-  ANSWERS_PER_SESSION: 5,
+  /**
+   * Akun Latihan opens once the Belajar 101 exams of levels 1 to this one are
+   * passed while signed in (learn_exam_passes, recorded by the server).
+   */
+  EXAM_LEVELS: 3,
 } as const
 
 export const XP = {

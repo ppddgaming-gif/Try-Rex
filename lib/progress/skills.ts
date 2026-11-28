@@ -1,5 +1,4 @@
 import type { CheckId } from "@/lib/demo/disiplin"
-import type { Decision, Trend } from "@/lib/mock-data"
 import { COMPETENCIES, type CompetencyKey } from "@/lib/progress/types"
 
 // The dashboard's four skill meters, from what the player actually did.
@@ -15,7 +14,7 @@ export const SKILLS = {
   MIN_SAMPLES: 5,
 } as const
 
-export const SKILL_SOURCES = ["game", "asesmen", "demo", "ai"] as const
+export const SKILL_SOURCES = ["asesmen", "demo", "ai"] as const
 export type SkillSource = (typeof SKILL_SOURCES)[number]
 
 /** One result for one skill: `value` 0..1, `at` an ISO timestamp. */
@@ -43,22 +42,6 @@ export function skillMeters(samples: SkillSample[]): SkillMeters {
 }
 
 type Scored = { skill: CompetencyKey; value: number }
-
-/**
- * One Trading Game answer, judged only against the 30 candles the player saw:
- * the trend (going with it, waiting, or against it) and where the last close
- * sits in the range (buying at the top or selling at the bottom). The input
- * has no room for the answer or what price did next.
- */
-export function gameSamples(q: { decision: Decision; trend: Trend; rangePos: number }): Scored[] {
-  const out: Scored[] = []
-  const withTrend = (q.trend === "up" && q.decision === "buy") || (q.trend === "down" && q.decision === "sell")
-  if (q.trend === "flat") out.push({ skill: "trend_reading", value: q.decision === "wait" ? 1 : 0.5 })
-  else out.push({ skill: "trend_reading", value: withTrend ? 1 : q.decision === "wait" ? 0.5 : 0 })
-  if (q.rangePos >= 80) out.push({ skill: "market_structure", value: q.decision === "buy" ? 0 : 1 })
-  else if (q.rangePos <= 20) out.push({ skill: "market_structure", value: q.decision === "sell" ? 0 : 1 })
-  return out
-}
 
 const RISK_CHECKS: CheckId[] = ["slAtEntry", "riskWithinLimit", "rewardRisk", "slNotWidened"]
 

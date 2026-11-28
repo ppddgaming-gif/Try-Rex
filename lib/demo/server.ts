@@ -1,7 +1,8 @@
 import "server-only"
 import { cache } from "react"
-import { unlockFromAnswers, type Unlock } from "@/lib/demo/access"
+import { unlockFromPasses, type Unlock } from "@/lib/demo/access"
 import { isTipId, type TipId } from "@/lib/demo/tips"
+import { examPassesOnRecord } from "@/lib/learn/exam/passes"
 import { createClient } from "@/lib/supabase/server"
 
 // Reading Akun Latihan state for server components and route handlers.
@@ -36,17 +37,8 @@ export type DemoState = {
   ready: boolean
 }
 
-/** Answers the player has recorded in the Trading Game, counted here, not by the browser. */
-export const countGameAnswers = cache(async (userId: string) => {
-  const supabase = await createClient()
-  const { count } = await supabase
-    .from("practice_attempts")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-  return count ?? 0
-})
-
-export const getUnlock = cache(async (userId: string) => unlockFromAnswers(await countGameAnswers(userId)))
+/** The Belajar 101 exams this player passed while signed in, as recorded by the server. */
+export const getUnlock = cache(async (userId: string) => unlockFromPasses(await examPassesOnRecord(userId)))
 
 const toAccount = (r: Record<string, unknown>): DemoAccount => ({
   id: String(r.id),
@@ -115,9 +107,9 @@ export async function loadLedger(accountId: string): Promise<LedgerRow[]> {
 }
 
 /**
- * Whether the player may use Akun Latihan: the game sessions are done, or
- * they already have an account (so resetting game progress never locks
- * anyone out of an account they opened). Null hint = open.
+ * Whether the player may use Akun Latihan: the required exams are on record,
+ * or they already have an account (so a changed requirement never locks
+ * anyone out of an account they opened).
  */
 export const getAccess = cache(async (userId: string) => {
   const unlock = await getUnlock(userId)

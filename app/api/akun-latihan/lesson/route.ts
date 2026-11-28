@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   if (!isLessonId(lesson) || typeof answer !== "number") return errorJson(msg("errors.badAnswer"), 400)
 
   const access = await getAccess(auth.userId)
-  if (!access.open) return errorJson(msg("unlock.hint", { needed: access.unlock.needed, sessions: access.unlock.sessions }), 403)
+  if (!access.open) return errorJson(msg("unlock.hint", { needed: access.unlock.needed, passed: access.unlock.passed }), 403)
 
   const result = checkLessonAnswer(lesson, answer, await getTranslations("demo.lessons"))
   if (result.correct && lesson === "intro") {
