@@ -1,6 +1,6 @@
 {
   "unlock": {
-    "hint": "Selesaikan {needed} sesi Trading Game dulu ({sessions}/{needed})"
+    "hint": "Lulus ujian Belajar 101 Level 1–{needed} dulu, saat masuk dengan akun ({passed}/{needed})"
   },
   "disclaimer": "Saldo virtual · data historis. Hasil simulasi tidak memprediksi hasil trading nyata.",
   "checks": {
@@ -198,11 +198,13 @@
       "guestBody": "Akun Demo menyimpan saldo virtual, trade, dan jurnalmu di akun, jadi kamu perlu masuk dulu.",
       "signIn": "Masuk",
       "signUp": "Daftar gratis",
-      "sessionsTitle": "Akun Demo masih terkunci",
-      "sessionsAria": "{sessions} dari {needed} sesi selesai",
-      "sessionsCount": "{sessions}/{needed} sesi",
-      "play": "Main Trading Game",
-      "oneSession": "Satu sesi = satu ronde 5 soal, tercatat di akunmu."
+      "examsTitle": "Akun Demo masih terkunci",
+      "examsAria": "{passed} dari {needed} ujian tercatat",
+      "examLevel": "Ujian Level {n}",
+      "examPassed": "Tercatat",
+      "examMissing": "Belum tercatat",
+      "goToExam": "Ke ujian Level {n}",
+      "signedInNote": "Hanya ujian yang lulus saat kamu masuk dengan akun yang tercatat. Ujian yang dikerjakan sebagai tamu perlu diulang."
     },
     "notReady": {
       "title": "Akun Demo belum siap",

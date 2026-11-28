@@ -7,11 +7,6 @@
     "id": "Bahasa Indonesia",
     "en": "English"
   },
-  "levels": {
-    "easy": "Easy",
-    "medium": "Medium",
-    "hard": "Hard"
-  },
   "dash": "—",
   "list": {
     "two": "{a} and {b}",

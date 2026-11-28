@@ -67,7 +67,7 @@
     "disclaimer": "Written by AI from your trade data and journal; not investment advice.",
     "evaluateMonth": "Evaluate this month ({n} ready)"
   },
-  "lockedLead": "AI Evaluation reviews the journal of your Demo Account trades. The Demo Account opens after these Trading Game sessions:",
+  "lockedLead": "AI Evaluation reviews the journal of your Demo Account trades. The Demo Account opens after these Learn 101 exams:",
   "unwritten": "{n, plural, one {# entry isn't} other {# entries aren't}} complete yet: answer \"followed the plan?\" and write a note so Rex can evaluate {n, plural, one {it} other {them}}.",
   "card": {
     "title": "AI Evaluation",
@@ -76,7 +76,7 @@
     "needNote": "{n, plural, one {# entry needs} other {# entries need}} a note first.",
     "writeNote": "Finish it in the Journal",
     "emptyHint": "Close a Demo Account trade and fill in its journal; Rex evaluates the process here.",
-    "lockedHint": "Opens with the Demo Account, after {needed} Trading Game sessions ({sessions} of {needed}).",
-    "play": "Play the Trading Game"
+    "lockedHint": "Opens with the Demo Account, after the Learn 101 exams for Levels 1–{needed} ({passed} of {needed}).",
+    "goToExam": "Go to the Level {n} exam"
   }
 }

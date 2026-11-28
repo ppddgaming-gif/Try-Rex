@@ -61,7 +61,7 @@
     },
     "h4": {
       "term": "H4",
-      "short": "Timeframe 4 jam: setiap candle merangkum 4 jam harga. Semua soal di Trading Game memakai H4."
+      "short": "Timeframe 4 jam: setiap candle merangkum 4 jam harga."
     },
     "trend": {
       "term": "Trend",
@@ -78,12 +78,12 @@
     "support": {
       "term": "Support",
       "short": "Area harga di mana penurunan beberapa kali tertahan dan memantul. Makin sering disentuh, makin diperhatikan pasar.",
-      "example": "Di Trading Game, support digambar sebagai pita hijau putus-putus."
+      "example": "Di chart materi Belajar 101, support digambar sebagai pita hijau putus-putus."
     },
     "resistance": {
       "term": "Resistance",
       "short": "Area harga di mana kenaikan beberapa kali tertahan dan berbalik turun. Kebalikan dari support.",
-      "example": "Di Trading Game, resistance digambar sebagai pita merah putus-putus."
+      "example": "Di chart materi Belajar 101, resistance digambar sebagai pita merah putus-putus."
     },
     "rentang": {
       "term": "Rentang harga",

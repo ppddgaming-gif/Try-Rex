@@ -26,7 +26,6 @@ export const NAMESPACES = [
   "settings",
   "dashboard",
   "progress",
-  "game",
   "evaluation",
   "demo",
   "rex",

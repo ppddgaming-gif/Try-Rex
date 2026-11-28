@@ -25,22 +25,18 @@
   "welcome": {
     "title": "Tur selamat datang",
     "description": "Semua fitur TRY-REX dalam satu menit.",
-    "finish": "Mulai sesi pertama",
+    "finish": "Buka Belajar 101",
     "steps": {
       "hello": {
         "title": "Hai!",
         "titleNamed": "Hai, {name}!",
-        "text": "Ini Dashboard: progres, streak, dan kemampuanmu terkumpul di sini. Turnya cuma satu menit."
-      },
-      "game": {
-        "title": "Trading Game",
-        "text": "Latih keputusan BUY, SELL, atau WAIT di chart historis asli, satu ronde demi satu ronde."
+        "text": "Ini Dashboard: level dan kemampuanmu terkumpul di sini. Turnya cuma satu menit."
       },
       "demo": {
         "title": "Akun Demo",
-        "textGuest": "Akun virtual ${balance, number} untuk berlatih trading di data historis. Masuk dulu, lalu selesaikan {sessions} sesi Trading Game.",
+        "textGuest": "Akun virtual ${balance, number} untuk berlatih trading di data historis. Masuk dulu, lalu lulus ujian Belajar 101 Level 1–{needed}.",
         "textOpen": "Akun virtual ${balance, number} untuk berlatih trading di data historis. Sudah terbuka untukmu.",
-        "textLocked": "Akun virtual ${balance, number} untuk berlatih trading di data historis. Terbuka setelah {needed} sesi Trading Game ({sessions}/{needed})."
+        "textLocked": "Akun virtual ${balance, number} untuk berlatih trading di data historis. Terbuka setelah ujian Belajar 101 Level 1–{needed} ({passed}/{needed})."
       },
       "learn": {
         "title": "Belajar 101 dan Kamus",
@@ -56,71 +52,25 @@
       }
     }
   },
-  "trading-game": {
-    "title": "Trading Game",
-    "description": "Chart, Situasi Market, BUY/SELL/WAIT, dan XP.",
-    "steps": {
-      "pair": {
-        "title": "Pair dan timeframe",
-        "text": "Pasangan mata uang yang kamu baca dan ukuran tiap candle. H4 berarti satu candle mewakili 4 jam."
-      },
-      "chart": {
-        "title": "Chart dan zona",
-        "text": "Candle-nya data harga asli. Pita mendatar menandai area support dan resistance."
-      },
-      "situation": {
-        "title": "Situasi Market",
-        "text": "Ringkasan chart dalam kata-kata, dihitung dari candle yang sama. Ketuk istilah bergaris untuk artinya."
-      },
-      "decision": {
-        "title": "BUY, SELL, atau WAIT",
-        "text": "Pilih ke mana menurutmu harga akan bergerak. WAIT juga jawaban yang sah."
-      },
-      "submit": {
-        "title": "Kirim jawaban",
-        "text": "Setelah dikirim, {n} candle berikutnya dibuka: satu contoh dari yang bisa terjadi, bukan bukti analisismu benar atau salah. AI Explanation lalu menjelaskan alasannya dari chart."
-      },
-      "progress": {
-        "title": "Progres ronde",
-        "text": "Kotak-kotak ini terisi seiring jawabanmu, lengkap dengan XP dan waktu. XP menambah levelmu."
-      },
-      "level": {
-        "title": "Tingkat kesulitan",
-        "text": "Mulai dari Mudah, lalu naik saat sudah nyaman. Tingkat yang lebih sulit memberi XP lebih besar."
-      }
-    }
-  },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Angka-angkamu, target harian, streak, kalender, kemampuan, dan aktivitas.",
+    "description": "Level, kemampuan, materi berikutnya, dan AI Evaluation.",
     "steps": {
-      "stats": {
-        "title": "Angka-angkamu",
-        "text": "Semuanya dihitung dari jawabanmu sendiri. Kalau belum ada datanya, yang tampil tanda —."
-      },
-      "goal": {
-        "title": "Target harian",
-        "text": "Target dari kuis awalmu, dibandingkan dengan jawabanmu hari ini."
-      },
-      "streak": {
-        "title": "Streak",
-        "text": "Hari berturut-turut kamu berlatih. Satu soal sehari sudah cukup untuk menjaganya."
-      },
-      "calendar": {
-        "title": "Kalender latihan",
-        "text": "Satu kotak untuk satu hari. Kotaknya terisi di hari kamu berlatih."
+      "level": {
+        "title": "Level dan XP",
+        "text": "XP datang dari skor Disiplin trade di Akun Demo. Untung atau rugi tidak menambahnya."
       },
       "skills": {
         "title": "Kemampuan",
-        "text": "Empat kemampuan dasar trading. Tertulis “Belum diuji” sampai soal mulai mengujinya satu per satu."
+        "text": "Empat kemampuan dasar trading, dari Asesmen, Akun Demo dan AI Evaluation. Tertulis “Belum diuji” sampai ada 5 hasil."
       },
-      "activity": {
-        "title": "Aktivitas terbaru",
-        "text": "Jawaban-jawaban terakhirmu, yang terbaru di atas."
+      "lesson": {
+        "title": "Materi berikutnya",
+        "text": "Materi Belajar 101 yang belum kamu tandai selesai."
       },
-      "challenge": {
-        "title": "Tantangan harian",
-        "text": "Satu soal untuk hari ini, dipilih menurut tanggal. Tombolnya membuka soal itu di Trading Game."
+      "evaluation": {
+        "title": "AI Evaluation",
+        "text": "Entri jurnal Akun Demo yang menunggu dinilai Rex."
       }
     }
   },
@@ -142,7 +92,7 @@
       },
       "kamus": {
         "title": "Kamus",
-        "text": "Semua istilah trading dalam satu atau dua kalimat. Istilah yang sama bisa diketuk langsung di materi dan di Trading Game."
+        "text": "Semua istilah trading dalam satu atau dua kalimat. Istilah yang sama bisa diketuk langsung di materi."
       }
     }
   },
@@ -206,7 +156,7 @@
       },
       "latihan": {
         "title": "Latihan",
-        "text": "Jalur latihan dari kuismu, ulangi kuis, atau reset progres."
+        "text": "Jawaban kuis awalmu, dan tombol untuk mengulanginya."
       }
     }
   }

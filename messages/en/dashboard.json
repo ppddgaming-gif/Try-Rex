@@ -1,21 +1,8 @@
 {
   "title": "Dashboard",
   "accountSettings": "Account settings",
-  "welcomeBack": "Welcome back, {name}!",
   "welcome": "Welcome, {name}!",
-  "lead": "A little practice every day does more than a lot all at once.",
-  "continue": "Continue practicing",
+  "lead": "Your level and skills, worked out from what you've done.",
   "skills": "Skills",
-  "skillsHint": "The average of your last 20 results per skill, from the Trading Game, Asesmen, the Demo Account and AI Evaluation. Fills in after 5 results.",
-  "recent": "Recent Activity",
-  "noActivity": "No activity yet",
-  "noActivityBody": "Your first answer will show up here.",
-  "firstSession": "Start your first session",
-  "daily": {
-    "title": "Today's Challenge",
-    "badge": "Daily Challenge",
-    "reward": "Reward",
-    "difficulty": "Difficulty",
-    "start": "Start Challenge"
-  }
+  "skillsHint": "The average of your last 20 results per skill, from Asesmen, the Demo Account and AI Evaluation. Fills in after 5 results."
 }

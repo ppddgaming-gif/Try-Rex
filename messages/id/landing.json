@@ -13,16 +13,12 @@
   "hero": {
     "badge": "AI Trading Mentor untuk trader pemula",
     "title": "Latih keputusan trading di chart forex asli, tanpa uang sungguhan",
-    "body": "TRY-REX adalah tempat belajar trading forex untuk pemula. Pelajari dasarnya lewat materi bertingkat, latih keputusan BUY, SELL, atau WAIT di chart historis lengkap dengan penjelasannya, lalu praktikkan disiplin di akun demo bersaldo virtual.",
-    "cta": "Mulai latihan gratis",
+    "body": "TRY-REX adalah tempat belajar trading forex untuk pemula. Pelajari dasarnya lewat materi bertingkat dengan chart historis asli, lalu praktikkan disiplin di akun demo bersaldo virtual.",
+    "cta": "Mulai belajar gratis",
     "how": "Lihat cara kerjanya",
-    "note": "Trading Game dan Belajar 101 bisa langsung dicoba tanpa daftar."
+    "note": "Belajar 101 bisa langsung dicoba tanpa daftar."
   },
   "showcase": {
-    "question": "Soal 1 / 5",
-    "situation": "Situasinya begini: ",
-    "pick": "Kamu pilih apa?",
-    "rightAnswer": "Jawaban yang tepat: <b>{answer}</b>",
     "levelLessons": "{n} materi",
     "open": "Terbuka",
     "locked": "Terkunci",
@@ -32,7 +28,6 @@
   "stats": {
     "beta": "Beta terbuka",
     "players": "<num>{players, number}</num> trader sudah bergabung",
-    "answers": ", <num>{answers, number}</num> soal sudah dijawab",
     "end": ".",
     "first": " — jadi trader pertama yang mencoba.",
     "dash": " — "
@@ -41,14 +36,14 @@
     "eyebrow": "Tentang TRY-REX",
     "title": "Tempat latihan, bukan tempat bertaruh",
     "body": "Sebagian besar trader ritel merugi, dan TRY-REX tidak menjanjikan untung. Yang dilatih di sini adalah cara mengambil keputusan: membaca chart, menyusun rencana sebelum masuk, dan menjaga risiko tetap kecil.",
-    "body2": "Semuanya dibuat untuk pemula: materinya berurutan, istilah yang sulit bisa diketuk untuk melihat artinya, dan setiap jawaban disertai alasannya.",
+    "body2": "Semuanya dibuat untuk pemula: materinya berurutan, istilah yang sulit bisa diketuk untuk melihat artinya, dan setiap ujian disertai pembahasannya.",
     "real": {
       "title": "Chart asli, bukan rekaan",
-      "body": "Soal Trading Game, contoh chart di materi, dan chart Akun Demo semuanya memakai data harga forex historis. Tidak ada harga yang dikarang."
+      "body": "Contoh chart di materi dan chart Akun Demo memakai data harga forex historis. Tidak ada harga yang dikarang."
     },
     "virtual": {
       "title": "Uang virtual",
-      "body": "Trading Game dan Akun Demo memakai saldo virtual. Tidak ada deposit, dan saldonya tidak bisa ditarik atau ditukar."
+      "body": "Akun Demo memakai saldo virtual. Tidak ada deposit, dan saldonya tidak bisa ditarik atau ditukar."
     },
     "process": {
       "title": "Dinilai dari prosesnya",
@@ -61,11 +56,11 @@
   },
   "surfaces": {
     "eyebrow": "Produk",
-    "title": "Enam bagian, satu jalur belajar",
-    "body": "Urutannya mengikuti cara pemula belajar: kenali dirimu, pelajari dasarnya, latih keputusan, lalu praktik.",
+    "title": "Lima bagian, satu jalur belajar",
+    "body": "Urutannya mengikuti cara pemula belajar: kenali dirimu, pelajari dasarnya, lalu praktik.",
     "start": {
       "title": "Kuis awal",
-      "body": "{quiz} pertanyaan singkat menentukan level soal pertamamu, pair yang jadi fokus, dan target latihan harian. Tidak ada jawaban yang salah.",
+      "body": "{quiz} pertanyaan singkat tentang alasanmu belajar trading dan apa yang sudah kamu tahu. Tidak ada jawaban yang salah.",
       "cta": "Ikuti kuis"
     },
     "learn": {
@@ -73,24 +68,19 @@
       "body": "{levels} level dan {lessons} materi, dari dasar forex sampai psikologi trading. Setiap level ditutup ujian {examQuestions} soal; lulus untuk membuka level berikutnya.",
       "cta": "Mulai belajar"
     },
-    "game": {
-      "title": "Trading Game",
-      "body": "{questions} soal dari chart H4 historis {gamePairs} pair forex. Pilih BUY, SELL, atau WAIT, lalu baca AI Explanation tentang alasannya.",
-      "cta": "Main sekarang"
-    },
     "demo": {
       "title": "Akun Demo",
-      "body": "Trading dengan saldo virtual ${balance} di {livePairs} pair dan {timeframes} timeframe, di chart yang berjalan mengikuti jam sungguhan. Terbuka setelah {sessions} sesi Trading Game.",
+      "body": "Trading dengan saldo virtual ${balance} di {livePairs} pair dan {timeframes} timeframe, di chart yang berjalan mengikuti jam sungguhan. Terbuka setelah lulus ujian Belajar 101 Level 1–{unlockLevels}.",
       "cta": "Lihat Akun Demo"
     },
     "dashboard": {
       "title": "Dashboard",
-      "body": "Level, XP, streak, kalender latihan, dan target harian. Semua angka dihitung dari latihanmu sendiri.",
+      "body": "Level dari skor Disiplin, dan empat kemampuan dari hasilmu sendiri. Tidak ada angka yang dikarang.",
       "cta": "Buka Dashboard"
     },
     "kamus": {
       "title": "Kamus Trading",
-      "body": "{glossary} istilah, dijelaskan dalam satu atau dua kalimat. Istilah bergaris di soal dan materi bisa diketuk untuk melihat artinya.",
+      "body": "{glossary} istilah, dijelaskan dalam satu atau dua kalimat. Istilah bergaris di materi bisa diketuk untuk melihat artinya.",
       "cta": "Buka kamus"
     }
   },
@@ -107,30 +97,10 @@
         "3": "Tersedia dalam Bahasa Indonesia dan Inggris."
       }
     },
-    "game": {
-      "eyebrow": "Trading Game",
-      "title": "Latih keputusan di chart historis asli",
-      "body": "Setiap soal menampilkan {history} candle dan menyembunyikan {future} candle berikutnya. Kamu memilih, lalu chart membuka apa yang sebenarnya terjadi.",
-      "points": {
-        "1": "{questions} soal dari {gamePairs} pair forex, dalam tingkat Mudah, Menengah, dan Sulit.",
-        "2": "{round} soal per sesi, dengan XP untuk setiap jawaban yang tepat.",
-        "3": "Gerak harga sesudahnya hanya satu contoh dari banyak kemungkinan, bukan bukti bahwa sebuah keputusan pasti benar."
-      }
-    },
-    "explanation": {
-      "eyebrow": "AI Explanation",
-      "title": "Tahu alasannya, bukan cuma benar atau salah",
-      "body": "Setelah kamu menjawab, AI Explanation langsung muncul di halaman yang sama.",
-      "points": {
-        "1": "Trend {history} candle terakhir, support dan resistance terdekat, serta posisi harga di rentangnya.",
-        "2": "Saran yang bisa dipakai di soal berikutnya, termasuk di mana stop loss masuk akal.",
-        "3": "Semuanya dihitung dari candle soal itu sendiri, jadi penjelasannya selalu cocok dengan chart."
-      }
-    },
     "demo": {
       "eyebrow": "Akun Demo",
       "title": "Praktik dengan aturan, bukan dengan feeling",
-      "body": "Setelah {sessions} sesi Trading Game, kamu bisa membuka akun demo dengan saldo virtual ${balance}.",
+      "body": "Setelah lulus ujian Belajar 101 Level 1–{unlockLevels}, kamu bisa membuka akun demo dengan saldo virtual ${balance}.",
       "points": {
         "1": "Chart berjalan mengikuti jam sungguhan di {livePairs} pair dan {timeframes} timeframe, lengkap dengan EMA 20, EMA 50, RSI 14, dan alat gambar.",
         "2": "Setiap order wajib punya stop loss dan take profit, dan kalkulator menunjukkan risikonya sebelum kamu masuk.",
@@ -141,23 +111,19 @@
   },
   "how": {
     "eyebrow": "Cara kerja",
-    "title": "Belajar, berlatih, lalu praktik",
+    "title": "Belajar, lalu praktik",
     "body": "Urutan yang disarankan. Kamu bebas melompat, tapi setiap langkah menyiapkan langkah berikutnya.",
     "s1": {
       "title": "Pelajari dasarnya",
       "body": "Baca materi Belajar 101 dan lulus ujian tiap level untuk membuka level berikutnya."
     },
     "s2": {
-      "title": "Latih keputusan",
-      "body": "Jawab soal Trading Game, lalu baca AI Explanation untuk tahu alasannya."
+      "title": "Praktik dengan disiplin",
+      "body": "Setelah lulus ujian Level 1–{unlockLevels}, buka Akun Demo: pasang SL dan TP, jaga risiko, dan catat setiap trade di jurnal."
     },
     "s3": {
-      "title": "Praktik dengan disiplin",
-      "body": "Setelah {sessions} sesi, buka Akun Demo: pasang SL dan TP, jaga risiko, dan catat setiap trade di jurnal."
-    },
-    "s4": {
       "title": "Pantau progresmu",
-      "body": "Lihat level, XP, streak, dan kalender latihanmu di Dashboard."
+      "body": "Lihat level dan kemampuanmu di Dashboard."
     }
   },
   "faq": {
@@ -166,7 +132,7 @@
     "items": {
       "money": {
         "q": "Apakah TRY-REX memakai uang sungguhan?",
-        "a": "Tidak. Trading Game dan Akun Demo memakai saldo virtual dan data harga historis. Tidak ada deposit, dan saldo di dalamnya tidak bisa ditarik atau ditukar."
+        "a": "Tidak. Akun Demo memakai saldo virtual dan data harga historis. Tidak ada deposit, dan saldo di dalamnya tidak bisa ditarik atau ditukar."
       },
       "broker": {
         "q": "Apakah TRY-REX broker atau pemberi sinyal?",
@@ -174,19 +140,19 @@
       },
       "data": {
         "q": "Dari mana data chart-nya?",
-        "a": "Dari data harga forex historis asli. Soal Trading Game memakai candle H4. Akun Demo memutar ulang candle M15 mengikuti jam sungguhan, dengan periode yang dirahasiakan supaya kamu tidak tahu apa yang terjadi selanjutnya."
+        "a": "Dari data harga forex historis asli. Contoh chart di materi memakai candle H4. Akun Demo memutar ulang candle M15 mengikuti jam sungguhan, dengan periode yang dirahasiakan supaya kamu tidak tahu apa yang terjadi selanjutnya."
       },
       "account": {
         "q": "Apakah harus membuat akun?",
-        "a": "Tidak untuk mulai. Trading Game dan Belajar 101 bisa dipakai tanpa akun, dan progresnya tersimpan di perangkatmu. Akun diperlukan untuk Dashboard dan Akun Demo. Saat kamu mendaftar, hasil Trading Game di perangkat ikut pindah ke akunmu."
+        "a": "Tidak untuk mulai. Belajar 101 bisa dipakai tanpa akun, dan progresnya tersimpan di perangkatmu. Akun diperlukan untuk Dashboard dan Akun Demo, dan ujian yang membuka Akun Demo hanya tercatat saat kamu masuk."
       },
       "demo": {
         "q": "Kapan Akun Demo bisa dibuka?",
-        "a": "Setelah {sessions} sesi Trading Game ({round} soal per sesi) dan masuk dengan akun. Saat pertama kali membukanya, ada materi singkat yang perlu diselesaikan dulu."
+        "a": "Setelah kamu lulus ujian Belajar 101 Level 1 sampai {unlockLevels} saat masuk dengan akun. Saat pertama kali membukanya, ada materi singkat yang perlu diselesaikan dulu."
       },
       "scoring": {
-        "q": "Bagaimana jawabanku dinilai?",
-        "a": "Di Trading Game, jawabanmu dibandingkan dengan gerak harga pada {future} candle berikutnya, dan AI Explanation menjelaskan alasannya. Di Akun Demo, skor Disiplin hanya melihat proses: stop loss saat entry, risiko maksimal {maxRisk}% saldo, reward minimal {minRr}× risiko, SL tidak dijauhkan, dan bukan revenge trade."
+        "q": "Bagaimana aku dinilai?",
+        "a": "Ujian Belajar 101 dinilai di server: lulus dengan minimal {examPass} dari {examQuestions} jawaban benar. Di Akun Demo, skor Disiplin hanya melihat proses: stop loss saat entry, risiko maksimal {maxRisk}% saldo, reward minimal {minRr}× risiko, SL tidak dijauhkan, dan bukan revenge trade."
       },
       "language": {
         "q": "Bahasa apa yang tersedia?",
@@ -195,19 +161,18 @@
     }
   },
   "cta": {
-    "title": "Mulai dari satu soal hari ini",
-    "body": "Gratis untuk memulai. Jawab satu soal, baca penjelasannya, dan lihat apa yang bisa dipelajari dari chart asli.",
-    "start": "Mulai latihan gratis",
+    "title": "Mulai dari satu materi hari ini",
+    "body": "Gratis untuk memulai. Baca satu materi, kerjakan ujiannya, dan lihat apa yang bisa dipelajari dari chart asli.",
+    "start": "Mulai belajar gratis",
     "dashboard": "Buka Dashboard",
     "signUp": "Buat akun gratis"
   },
   "footer": {
-    "tagline": "Tempat belajar trading forex untuk pemula: materi bertingkat, soal dari chart asli, dan akun demo dengan uang virtual.",
+    "tagline": "Tempat belajar trading forex untuk pemula: materi bertingkat dengan chart asli, dan akun demo dengan uang virtual.",
     "product": "Produk",
     "resources": "Sumber",
     "legal": "Legal",
     "dashboard": "Dashboard",
-    "game": "Trading Game",
     "learn": "Belajar 101",
     "glossary": "Kamus Trading",
     "how": "Cara Kerja",
@@ -223,8 +188,8 @@
   "notFound": {
     "title": "Halaman tidak ditemukan",
     "heading": "Halaman ini tidak ada",
-    "body": "Link-nya mungkin salah ketik atau halamannya sudah dipindah. Chart-nya masih menunggumu.",
-    "game": "Buka Trading Game",
-    "home": "Ke beranda"
+    "body": "Link-nya mungkin salah ketik atau halamannya sudah dipindah. Materinya masih menunggumu.",
+    "home": "Ke beranda",
+    "learn": "Buka Belajar 101"
   }
 }

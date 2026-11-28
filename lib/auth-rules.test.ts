@@ -3,7 +3,7 @@ import { consentPath, isProvider, oauthCallback, safeNext } from "@/lib/auth-rul
 
 describe("safeNext: only same-site paths", () => {
   it.each([
-    ["/trading-game", "/trading-game"],
+    ["/belajar", "/belajar"],
     ["/start?next=/dashboard", "/start?next=/dashboard"],
     ["//evil.com", "/dashboard"],
     ["/\\evil.com", "/dashboard"],
@@ -33,7 +33,7 @@ describe("isProvider", () => {
 describe("the callback URL", () => {
   const origin = "https://try-rex.com"
   it.each([
-    ["a path", "/trading-game", `${origin}/auth/callback?flow=oauth&next=%2Ftrading-game`],
+    ["a path", "/belajar", `${origin}/auth/callback?flow=oauth&next=%2Fbelajar`],
     ["a path with its own query", "/start?next=/x", `${origin}/auth/callback?flow=oauth&next=%2Fstart%3Fnext%3D%2Fx`],
     ["no next", null, `${origin}/auth/callback?flow=oauth&next=%2Fdashboard`],
     ["another site", "//evil.com", `${origin}/auth/callback?flow=oauth&next=%2Fdashboard`],

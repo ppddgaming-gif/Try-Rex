@@ -1,55 +1,12 @@
-import type { GameLevel, RawCandle } from "@/lib/game-data"
-import type { Candle, Decision, Zone } from "@/lib/mock-data"
+import type { RawCandle } from "@/lib/game-data"
+import type { Zone } from "@/lib/chart-geometry"
 
 /**
- * Ported from Game-data-main/src/utils/* so the app can use the real datasets.
- * Everything here is pure and deterministic — no Math.random(), no clock — which
- * is what lets these run at module load without hydration mismatches. (Their
- * GameChart picked a random start index; we fix it instead.)
+ * Support/resistance and trend reads for the Belajar 101 charts
+ * (lib/learn/charts.ts), ported from Game-data-main/src/utils/*. Pure and
+ * deterministic: no Math.random(), no clock, so they can run at module load
+ * without hydration mismatches.
  */
-
-/** History window shown as the question, and the future window that scores it. */
-export const HISTORY = 30
-export const FUTURE = 15
-
-/** Their EXP_TABLE from utils/gameLogic.js. */
-const EXP_TABLE: Record<GameLevel, number> = {
-  easy: 25,
-  medium: 75,
-  hard: 150,
-}
-
-export const xpForLevel = (level: GameLevel) => EXP_TABLE[level]
-
-export const difficultyForLevel = (level: GameLevel) =>
-  level === "easy" ? 2 : level === "medium" ? 3 : 5
-
-/** Their sliceGameData(), with the window sizes named. */
-export function sliceGame(candles: RawCandle[], startIndex = HISTORY) {
-  return {
-    history: candles.slice(startIndex - HISTORY, startIndex),
-    future: candles.slice(startIndex, startIndex + FUTURE),
-  }
-}
-
-/** The SVG chart wants {o,h,l,c}; the datasets carry {t,o,h,l,c,v}. */
-export const toChartCandles = (raw: RawCandle[]): Candle[] =>
-  raw.map((c) => ({ o: c.o, h: c.h, l: c.l, c: c.c }))
-
-/**
- * Their evaluateDecision(), minus the copy: entry is the first future open, exit
- * the last future close, and a move inside ±0.1% counts as going nowhere.
- */
-export const FLAT_THRESHOLD = 0.1
-
-export function outcomeOf(future: RawCandle[]): { answer: Decision; changePercent: number } {
-  const entry = future[0].o
-  const exit = future[future.length - 1].c
-  const changePercent = ((exit - entry) / entry) * 100
-  const answer: Decision =
-    changePercent > FLAT_THRESHOLD ? "buy" : changePercent < -FLAT_THRESHOLD ? "sell" : "wait"
-  return { answer, changePercent }
-}
 
 type Level = { price: number; type: "resistance" | "support"; touches: number }
 
@@ -145,8 +102,3 @@ export function trendSlope(candles: RawCandle[]) {
   const reg = regression(candles.map((c, x) => ({ x, y: c.c })))
   return reg ? reg.slope : 0
 }
-
-/** 1 pip: 0.0001 for 5-decimal pairs, 0.01 for 3-decimal JPY crosses. */
-export const pipSize = (digits: number) => Math.pow(10, -(digits - 1))
-
-// Time-axis labels are per language: lib/challenge-text.ts (timeLabel).

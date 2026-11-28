@@ -13,16 +13,12 @@
   "hero": {
     "badge": "An AI trading mentor for beginners",
     "title": "Practice trading decisions on real forex charts, without real money",
-    "body": "TRY-REX is a place for beginners to learn forex trading. Learn the basics through levelled lessons, practice BUY, SELL or WAIT decisions on historical charts with the reasons explained, then practice discipline in a demo account with a virtual balance.",
-    "cta": "Start practicing free",
+    "body": "TRY-REX is a place for beginners to learn forex trading. Learn the basics through levelled lessons with real historical charts, then practice discipline in a demo account with a virtual balance.",
+    "cta": "Start learning free",
     "how": "See how it works",
-    "note": "The Trading Game and Learn 101 work right away, no sign-up needed."
+    "note": "Learn 101 works right away, no sign-up needed."
   },
   "showcase": {
-    "question": "Question 1 / 5",
-    "situation": "Here's the situation: ",
-    "pick": "What would you pick?",
-    "rightAnswer": "The right answer: <b>{answer}</b>",
     "levelLessons": "{n, plural, one {# lesson} other {# lessons}}",
     "open": "Open",
     "locked": "Locked",
@@ -32,7 +28,6 @@
   "stats": {
     "beta": "Open beta",
     "players": "{players, plural, one {<num>#</num> trader has joined} other {<num>#</num> traders have joined}}",
-    "answers": ", {answers, plural, one {<num>#</num> question answered} other {<num>#</num> questions answered}}",
     "end": ".",
     "first": " — be one of the first to try it.",
     "dash": " — "
@@ -41,14 +36,14 @@
     "eyebrow": "About TRY-REX",
     "title": "A place to practice, not a place to bet",
     "body": "Most retail traders lose money, and TRY-REX doesn't promise profit. What it trains is how you make decisions: reading the chart, planning before you enter, and keeping risk small.",
-    "body2": "It's built for beginners: the lessons come in order, hard terms can be tapped to see what they mean, and every answer comes with its reasons.",
+    "body2": "Everything is built for beginners: the lessons go in order, hard terms can be tapped to see what they mean, and every exam comes with its explanations.",
     "real": {
       "title": "Real charts, nothing made up",
-      "body": "Trading Game questions, the charts in lessons and the Demo Account chart all use historical forex price data. No price is invented."
+      "body": "The lesson charts and the Demo Account charts use historical forex price data. No price is made up."
     },
     "virtual": {
       "title": "Virtual money",
-      "body": "The Trading Game and the Demo Account use a virtual balance. There's no deposit, and the balance can't be withdrawn or exchanged."
+      "body": "The Demo Account uses a virtual balance. There are no deposits, and the balance can't be withdrawn or exchanged."
     },
     "process": {
       "title": "Judged on process",
@@ -61,11 +56,11 @@
   },
   "surfaces": {
     "eyebrow": "Product",
-    "title": "Six parts, one learning path",
-    "body": "In the order beginners learn: get to know yourself, learn the basics, practice decisions, then put them to work.",
+    "title": "Five parts, one learning path",
+    "body": "The order follows how beginners learn: know yourself, learn the basics, then practice.",
     "start": {
       "title": "Starting quiz",
-      "body": "A short quiz of {quiz, plural, one {# question} other {# questions}} sets your first question level, the pairs you focus on and your daily practice target. There are no wrong answers.",
+      "body": "{quiz} short questions about why you want to learn trading and what you already know. There are no wrong answers.",
       "cta": "Take the quiz"
     },
     "learn": {
@@ -73,24 +68,19 @@
       "body": "{levels, plural, one {# level} other {# levels}} and {lessons, plural, one {# lesson} other {# lessons}}, from forex basics to trading psychology. Each level ends with a {examQuestions}-question exam; pass it to open the next level.",
       "cta": "Start learning"
     },
-    "game": {
-      "title": "Trading Game",
-      "body": "{questions, plural, one {# question} other {# questions}} from historical H4 charts of {gamePairs, plural, one {# forex pair} other {# forex pairs}}. Choose BUY, SELL or WAIT, then read the AI Explanation of why.",
-      "cta": "Play now"
-    },
     "demo": {
       "title": "Demo Account",
-      "body": "Trade a virtual ${balance} balance on {livePairs, plural, one {# pair} other {# pairs}} and {timeframes, plural, one {# timeframe} other {# timeframes}}, on a chart that runs on real time. Opens after {sessions, plural, one {# Trading Game session} other {# Trading Game sessions}}.",
+      "body": "Trade a ${balance} virtual balance on {livePairs} pairs and {timeframes} timeframes, on a chart that runs on the real clock. Opens once you pass the Learn 101 exams for Levels 1–{unlockLevels}.",
       "cta": "See the Demo Account"
     },
     "dashboard": {
       "title": "Dashboard",
-      "body": "Level, XP, streak, practice calendar and daily target. Every number comes from your own practice.",
+      "body": "Your level from your Disiplin scores, and four skills from your own results. No number is made up.",
       "cta": "Open Dashboard"
     },
     "kamus": {
       "title": "Trading Glossary",
-      "body": "{glossary, plural, one {# term} other {# terms}}, each explained in a sentence or two. Underlined terms in questions and lessons can be tapped to see what they mean.",
+      "body": "{glossary} terms, each explained in a sentence or two. Underlined terms in the lessons can be tapped to see what they mean.",
       "cta": "Open the glossary"
     }
   },
@@ -107,30 +97,10 @@
         "3": "Available in Indonesian and English."
       }
     },
-    "game": {
-      "eyebrow": "Trading Game",
-      "title": "Practice decisions on real historical charts",
-      "body": "Each question shows {history} candles and hides the next {future}. You choose, then the chart reveals what actually happened.",
-      "points": {
-        "1": "{questions, plural, one {# question} other {# questions}} from {gamePairs, plural, one {# forex pair} other {# forex pairs}}, at Easy, Medium and Hard levels.",
-        "2": "{round, plural, one {# question} other {# questions}} per session, with XP for every right answer.",
-        "3": "What price did next is one sample out of many possibilities, not proof that a decision was certain to be right."
-      }
-    },
-    "explanation": {
-      "eyebrow": "AI Explanation",
-      "title": "Know why, not just right or wrong",
-      "body": "After you answer, the AI Explanation appears right on the same page.",
-      "points": {
-        "1": "The trend of the last {history} candles, the nearest support and resistance, and where price sits in its range.",
-        "2": "A suggestion you can use on the next question, including where a stop loss makes sense.",
-        "3": "All of it is computed from that question's own candles, so the explanation always matches the chart."
-      }
-    },
     "demo": {
       "eyebrow": "Demo Account",
       "title": "Practice with rules, not gut feeling",
-      "body": "After {sessions, plural, one {# Trading Game session} other {# Trading Game sessions}}, you can open a demo account with a virtual ${balance} balance.",
+      "body": "Once you pass the Learn 101 exams for Levels 1–{unlockLevels}, you can open a demo account with a ${balance} virtual balance.",
       "points": {
         "1": "The chart runs on real time across {livePairs, plural, one {# pair} other {# pairs}} and {timeframes, plural, one {# timeframe} other {# timeframes}}, with EMA 20, EMA 50, RSI 14 and drawing tools.",
         "2": "Every order needs a stop loss and a take profit, and the calculator shows the risk before you enter.",
@@ -141,23 +111,19 @@
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "Learn, practice, then put it to work",
+    "title": "Learn, then practice",
     "body": "The suggested order. You're free to skip ahead, but each step prepares the next.",
     "s1": {
       "title": "Learn the basics",
-      "body": "Read the Learn 101 lessons and pass each level's exam to open the next."
+      "body": "Read the Learn 101 lessons and pass each level's exam to open the next one."
     },
     "s2": {
-      "title": "Practice decisions",
-      "body": "Answer Trading Game questions, then read the AI Explanation to see why."
+      "title": "Practice with discipline",
+      "body": "After passing the Level 1–{unlockLevels} exams, open the Demo Account: set SL and TP, keep risk small, and log every trade in the journal."
     },
     "s3": {
-      "title": "Practice with discipline",
-      "body": "After {sessions, plural, one {# session} other {# sessions}}, open the Demo Account: set SL and TP, keep risk in check, and record every trade in the journal."
-    },
-    "s4": {
       "title": "Track your progress",
-      "body": "See your level, XP, streak and practice calendar on the Dashboard."
+      "body": "See your level and skills on the Dashboard."
     }
   },
   "faq": {
@@ -166,7 +132,7 @@
     "items": {
       "money": {
         "q": "Does TRY-REX use real money?",
-        "a": "No. The Trading Game and the Demo Account use a virtual balance and historical price data. There's no deposit, and the balance can't be withdrawn or exchanged."
+        "a": "No. The Demo Account uses a virtual balance and historical price data. There are no deposits, and the balance can't be withdrawn or exchanged."
       },
       "broker": {
         "q": "Is TRY-REX a broker or a signal service?",
@@ -174,19 +140,19 @@
       },
       "data": {
         "q": "Where does the chart data come from?",
-        "a": "From real historical forex price data. Trading Game questions use H4 candles. The Demo Account replays M15 candles on real time, from a period kept secret so you can't know what happens next."
+        "a": "From real historical forex price data. The lesson charts use H4 candles. The Demo Account replays M15 candles on the real clock, with the period kept secret so you can't know what happens next."
       },
       "account": {
         "q": "Do I need an account?",
-        "a": "Not to start. The Trading Game and Learn 101 work without an account, and your progress is saved on your device. You need an account for the Dashboard and the Demo Account. When you sign up, your Trading Game results on the device move to your account."
+        "a": "Not to start. Learn 101 works without an account, and your progress is saved on your device. You need an account for the Dashboard and the Demo Account, and the exams that open the Demo Account are only recorded while you're signed in."
       },
       "demo": {
         "q": "When does the Demo Account open?",
-        "a": "After {sessions, plural, one {# Trading Game session} other {# Trading Game sessions}} ({round} questions per session) while signed in. The first time you open it, there's a short lesson to finish first."
+        "a": "Once you pass the Learn 101 exams for Levels 1 to {unlockLevels} while signed in. The first time you open it, there's a short lesson to finish first."
       },
       "scoring": {
-        "q": "How are my answers judged?",
-        "a": "In the Trading Game, your answer is compared with how price moved over the next {future} candles, and the AI Explanation explains why. In the Demo Account, the Disiplin score looks only at process: a stop loss at entry, risk at most {maxRisk}% of the balance, reward at least {minRr}× the risk, an SL not moved away, and no revenge trading."
+        "q": "How am I scored?",
+        "a": "Learn 101 exams are graded on the server: pass with at least {examPass} of {examQuestions} right. In the Demo Account, the Disiplin score looks only at the process: a stop loss at entry, risk at most {maxRisk}% of the balance, reward at least {minRr}× the risk, an SL never moved further away, and no revenge trades."
       },
       "language": {
         "q": "Which languages are available?",
@@ -195,19 +161,18 @@
     }
   },
   "cta": {
-    "title": "Start with one question today",
-    "body": "Free to start. Answer one question, read the explanation, and see what a real chart can teach you.",
-    "start": "Start practicing free",
+    "title": "Start with one lesson today",
+    "body": "Free to start. Read one lesson, take its exam, and see what real charts can teach you.",
+    "start": "Start learning free",
     "dashboard": "Open Dashboard",
     "signUp": "Create a free account"
   },
   "footer": {
-    "tagline": "A place for beginners to learn forex trading: levelled lessons, questions from real charts, and a demo account with virtual money.",
+    "tagline": "A place for beginners to learn forex trading: levelled lessons with real charts, and a demo account with virtual money.",
     "product": "Product",
     "resources": "Resources",
     "legal": "Legal",
     "dashboard": "Dashboard",
-    "game": "Trading Game",
     "learn": "Learn 101",
     "glossary": "Trading Glossary",
     "how": "How it works",
@@ -223,8 +188,8 @@
   "notFound": {
     "title": "Page not found",
     "heading": "This page doesn't exist",
-    "body": "The link may have a typo, or the page has moved. The charts are still waiting for you.",
-    "game": "Open the Trading Game",
-    "home": "Go home"
+    "body": "The link may have a typo, or the page has moved. The lessons are still waiting for you.",
+    "home": "Go home",
+    "learn": "Open Learn 101"
   }
 }

@@ -110,13 +110,13 @@
   "motivationLines": {
     "social": "Trading content on social media rarely shows the losses. Here you see all of it, including when a good analysis still misses.",
     "circle": "Now you can see for yourself what they do, without putting anyone's money at risk.",
-    "income": "Before real money, practice the decisions. Your daily target builds a habit, not a promise of profit.",
-    "lost": "After each question, open “Break this one down”. It shows where the decision went wrong and why."
+    "income": "Before real money, practice the decisions. What you build here is a habit, not a promise of profit.",
+    "lost": "In the Demo Account, every trade is judged on its process. It shows where a decision went wrong and why."
   },
   "stepOf": "{n} of {total}",
   "done": "Done",
   "railTitle": "Five questions, then we start.",
-  "railBody": "Your answers set your practice plan and how hard your first questions are. There are no wrong answers, including “not sure yet”.",
+  "railBody": "Your answers help us get to know you, and you can retake the quiz any time. There are no wrong answers, including “not sure yet”.",
   "progressLabel": "Quiz progress",
   "skip": "Skip the quiz and use the standard settings",
   "carried": "Your earlier quiz answers have been saved to your account.",
@@ -132,28 +132,21 @@
   "next": "Next",
   "back": "Back",
   "result": {
-    "startLevel": "Starting level",
-    "focus": "Pair focus",
-    "allPairs": "All pairs",
-    "dailyGoal": "Daily target",
-    "goalCount": "{n} questions",
-    "noGoal": "No target",
     "experience": "Experience",
     "defaultEyebrow": "Standard settings",
-    "readyEyebrow": "Your plan is ready",
+    "readyEyebrow": "Quiz done",
     "defaultTitle": "Okay, let's start with the basics.",
-    "readyTitle": "Here's your practice plan.",
-    "start": "Start the first question",
+    "readyTitle": "Here are your answers.",
+    "start": "Start learning",
     "signUp": "Create an account to save your profile",
-    "redo": "Retake the quiz"
+    "redo": "Retake the quiz",
+    "skill": "Chart reading"
   },
   "plan": {
-    "title": "Practice plan",
-    "lead": "Set from your starter quiz answers.",
-    "skipped": "You skipped the starter quiz, so practice uses the standard settings.",
+    "title": "Starter quiz",
+    "lead": "Your answers from the starter quiz.",
+    "skipped": "You skipped the starter quiz.",
     "notTaken": "You haven't taken the starter quiz yet.",
-    "retake": "Retake the starter quiz",
-    "dataTitle": "Practice data",
-    "dataLead": "Deletes your XP, streak and answer history."
+    "retake": "Retake the starter quiz"
   }
 }

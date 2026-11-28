@@ -1,6 +1,6 @@
 {
   "unlock": {
-    "hint": "Finish {needed} Trading Game sessions first ({sessions}/{needed})"
+    "hint": "Pass the Learn 101 exams for Levels 1–{needed} first, while signed in ({passed}/{needed})"
   },
   "disclaimer": "Virtual balance · historical data. Simulated results don't predict real trading results.",
   "checks": {
@@ -198,11 +198,13 @@
       "guestBody": "The Demo Account keeps your virtual balance, trades and journal in your account, so you need to sign in first.",
       "signIn": "Sign in",
       "signUp": "Sign up free",
-      "sessionsTitle": "The Demo Account is still locked",
-      "sessionsAria": "{sessions} of {needed, plural, one {# session} other {# sessions}} done",
-      "sessionsCount": "{sessions}/{needed} sessions",
-      "play": "Play the Trading Game",
-      "oneSession": "One session = one round of 5 questions, recorded in your account."
+      "examsTitle": "The Demo Account is still locked",
+      "examsAria": "{passed} of {needed} exams on record",
+      "examLevel": "Level {n} exam",
+      "examPassed": "On record",
+      "examMissing": "Not yet",
+      "goToExam": "Go to the Level {n} exam",
+      "signedInNote": "Only exams passed while you're signed in are recorded. Exams taken as a guest need to be taken again."
     },
     "notReady": {
       "title": "The Demo Account isn't ready",

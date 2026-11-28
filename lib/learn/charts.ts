@@ -1,5 +1,5 @@
 import { gameDatasets, type GameDataset, type RawCandle } from "@/lib/game-data"
-import { detectSupportResistance, trendSlope, zonesFromLevels } from "@/lib/game-logic"
+import { detectSupportResistance, trendSlope, zonesFromLevels } from "@/lib/chart-analysis"
 import type { Candle, Zone } from "@/lib/chart-geometry"
 import { ema, rsi } from "@/lib/live/indicators"
 import type { ChartPick } from "@/lib/learn/types"

@@ -1,5 +1,5 @@
-// Why a player takes a trade: one shared list for Akun Latihan's order panel
-// and, later, the Trading Game. "Ikut feeling" stays on purpose: it's an
+// Why a player takes a trade: the list behind Akun Latihan's order panel.
+// "Ikut feeling" stays on purpose: it's an
 // honest answer, and Rex comments on it. Pure and client-safe. Labels:
 // common.reasons.<id> in the message catalogues.
 

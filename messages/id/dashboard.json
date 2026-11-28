@@ -1,21 +1,8 @@
 {
   "title": "Dashboard",
   "accountSettings": "Pengaturan akun",
-  "welcomeBack": "Halo lagi, {name}!",
   "welcome": "Selamat datang, {name}!",
-  "lead": "Latihan sedikit tiap hari lebih berguna daripada banyak sekali.",
-  "continue": "Lanjutkan latihan",
+  "lead": "Level dan kemampuanmu, dihitung dari apa yang sudah kamu kerjakan.",
   "skills": "Kemampuan",
-  "skillsHint": "Rata-rata 20 hasil terakhirmu per kemampuan, dari Trading Game, Asesmen, Akun Demo dan AI Evaluation. Terisi setelah 5 hasil.",
-  "recent": "Aktivitas Terbaru",
-  "noActivity": "Belum ada aktivitas",
-  "noActivityBody": "Jawaban pertamamu akan muncul di sini.",
-  "firstSession": "Mulai sesi pertama",
-  "daily": {
-    "title": "Tantangan Hari Ini",
-    "badge": "Daily Challenge",
-    "reward": "Hadiah",
-    "difficulty": "Kesulitan",
-    "start": "Mulai Tantangan"
-  }
+  "skillsHint": "Rata-rata 20 hasil terakhirmu per kemampuan, dari Asesmen, Akun Demo dan AI Evaluation. Terisi setelah 5 hasil."
 }

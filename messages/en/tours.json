@@ -25,22 +25,18 @@
   "welcome": {
     "title": "Welcome tour",
     "description": "Every TRY-REX feature in one minute.",
-    "finish": "Start your first session",
+    "finish": "Open Learn 101",
     "steps": {
       "hello": {
         "title": "Hi!",
         "titleNamed": "Hi, {name}!",
-        "text": "This is the Dashboard: your progress, streak and skills all gather here. The tour takes just a minute."
-      },
-      "game": {
-        "title": "Trading Game",
-        "text": "Practise BUY, SELL or WAIT decisions on real historical charts, one round at a time."
+        "text": "This is the Dashboard: your level and skills gather here. The tour takes just a minute."
       },
       "demo": {
         "title": "Demo Account",
-        "textGuest": "A ${balance, number} virtual account for practising trading on historical data. Sign in first, then finish {sessions} Trading Game sessions.",
+        "textGuest": "A ${balance, number} virtual account for practising trading on historical data. Sign in first, then pass the Learn 101 exams for Levels 1–{needed}.",
         "textOpen": "A ${balance, number} virtual account for practising trading on historical data. It's already open for you.",
-        "textLocked": "A ${balance, number} virtual account for practising trading on historical data. It opens after {needed} Trading Game sessions ({sessions}/{needed})."
+        "textLocked": "A ${balance, number} virtual account for practising trading on historical data. It opens after the Learn 101 exams for Levels 1–{needed} ({passed}/{needed})."
       },
       "learn": {
         "title": "Belajar 101 and the Glossary",
@@ -56,71 +52,25 @@
       }
     }
   },
-  "trading-game": {
-    "title": "Trading Game",
-    "description": "The chart, the market situation, BUY/SELL/WAIT and XP.",
-    "steps": {
-      "pair": {
-        "title": "Pair and timeframe",
-        "text": "The currency pair you're reading and how much time each candle covers. H4 means one candle is 4 hours."
-      },
-      "chart": {
-        "title": "Chart and zones",
-        "text": "The candles are real price data. The horizontal bands mark support and resistance areas."
-      },
-      "situation": {
-        "title": "Market situation",
-        "text": "The chart summed up in words, worked out from the same candles. Tap an underlined term to see what it means."
-      },
-      "decision": {
-        "title": "BUY, SELL or WAIT",
-        "text": "Pick where you think price will go. WAIT is a real answer too."
-      },
-      "submit": {
-        "title": "Send your answer",
-        "text": "Once you send it, the next {n} candles open: one example of what could happen, not proof your analysis was right or wrong. AI Explanation then explains the reasons from the chart."
-      },
-      "progress": {
-        "title": "Round progress",
-        "text": "These boxes fill in as you answer, with your XP and time. XP raises your level."
-      },
-      "level": {
-        "title": "Difficulty",
-        "text": "Start on Easy, then move up when you're comfortable. Harder levels give more XP."
-      }
-    }
-  },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Your numbers, daily goal, streak, calendar, skills and activity.",
+    "description": "Your level, skills, next lesson and AI Evaluation.",
     "steps": {
-      "stats": {
-        "title": "Your numbers",
-        "text": "Every one is worked out from your own answers. Where there's no data yet, you'll see a —."
-      },
-      "goal": {
-        "title": "Daily goal",
-        "text": "The target from your starting quiz, next to what you've answered today."
-      },
-      "streak": {
-        "title": "Streak",
-        "text": "The days in a row you've practised. One question a day is enough to keep it."
-      },
-      "calendar": {
-        "title": "Practice calendar",
-        "text": "One square for each day. It fills in on the days you practise."
+      "level": {
+        "title": "Level and XP",
+        "text": "XP comes from the Disiplin score of your Demo Account trades. Profit or loss never adds to it."
       },
       "skills": {
         "title": "Skills",
-        "text": "Four basic trading skills. Each says “Not tested yet” until questions start testing it."
+        "text": "Four basic trading skills, from Asesmen, the Demo Account and AI Evaluation. Each says “Not tested yet” until there are 5 results."
       },
-      "activity": {
-        "title": "Recent activity",
-        "text": "Your latest answers, newest first."
+      "lesson": {
+        "title": "Next lesson",
+        "text": "The Learn 101 lesson you haven't marked done yet."
       },
-      "challenge": {
-        "title": "Daily challenge",
-        "text": "One question for today, picked by the date. Its button opens that question in the Trading Game."
+      "evaluation": {
+        "title": "AI Evaluation",
+        "text": "Demo Account journal entries waiting for Rex's review."
       }
     }
   },
@@ -142,7 +92,7 @@
       },
       "kamus": {
         "title": "Glossary",
-        "text": "Every trading term in a sentence or two. The same terms can be tapped right inside the lessons and the Trading Game."
+        "text": "Every trading term in a sentence or two. The same terms can be tapped right inside the lessons."
       }
     }
   },
@@ -206,7 +156,7 @@
       },
       "latihan": {
         "title": "Practice",
-        "text": "The training plan from your quiz, retake the quiz, or reset your progress."
+        "text": "Your starter quiz answers, and a way to retake it."
       }
     }
   }

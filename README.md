@@ -5,7 +5,6 @@ An interactive web application that helps beginners learn trading through gamifi
 ## 🦖 Project Overview
 
 **TRY-REX** is an AI-powered trading education platform designed to teach users trading fundamentals through:
-- **Trading Game Simulator**: Practice with realistic market conditions
 - **AI Evaluation**: Get AI-driven feedback on trading decisions
 - **Progress Tracking**: Level up through challenges and XP rewards
 - **Market Analysis Tools**: Learn technical analysis with real chart data
@@ -37,12 +36,6 @@ An interactive web application that helps beginners learn trading through gamifi
 - Total challenges completed with trend indicators
 - Accuracy tracking
 - Recent activities and daily challenges
-
-### Trading Game Simulator
-- Live candlestick charts with technical analysis
-- Market situation analysis
-- Trade execution (BUY, SELL, WAIT)
-- Real-time feedback and scoring
 
 ### AI Evaluation
 - Trade decision analysis
@@ -102,7 +95,6 @@ Try-Rex/
 ├── src/
 │   ├── components/
 │   │   ├── Dashboard/
-│   │   ├── TradingGame/
 │   │   ├── AIEvaluation/
 │   │   └── Shared/
 │   ├── pages/

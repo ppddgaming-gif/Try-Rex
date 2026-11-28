@@ -23,7 +23,7 @@ Sudah diputuskan: Akun Latihan tampil sebagai **Akun Demo** (ID) dan **Demo Acco
 | Bedah soal ini | Break this one down | Istilah gaya. Juga dipakai di kalimat Rex saat onboarding. | Review this question |
 | Tepat / Kurang tepat | Correct / Not quite | "Not quite" lebih lembut, sesuai nada aslinya. | Correct / Incorrect |
 | Tamu | Guest | | |
-| AI Evaluation, Trading Game | (tetap) | Sudah bahasa Inggris di versi ID. | |
+| AI Evaluation | (tetap) | Sudah bahasa Inggris di versi ID. | |
 
 Istilah trading baku tidak diterjemahkan: BUY, SELL, WAIT, SL, TP, pip, lot,
 ATR, support, resistance, spread, margin, leverage, swap, equity, entry,

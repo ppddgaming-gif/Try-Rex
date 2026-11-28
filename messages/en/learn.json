@@ -5,14 +5,14 @@
     "heading": "All the trading basics, in one place.",
     "body": "{n, plural, one {# level} other {# levels}}, from forex basics to psychology and review. Each level ends with a {q}-question multiple-choice exam: get at least {pass} right to open the next level.",
     "kamus": "Trading Glossary",
-    "kamusBody": "<num>{n}</num> terms, each explained in a sentence or two. The same terms can be tapped in the Trading Game.",
+    "kamusBody": "<num>{n}</num> terms, each explained in a sentence or two. The same terms can be tapped in the lessons.",
     "asesmen": "Assessment",
     "asesmenBody": "Question packages: chart scenarios on historical data and multiple choice from the Learn 101 lessons.",
     "minutes": "{n} min",
     "practiceTitle": "Theory done, time to practice.",
-    "practiceBody": "Every Trading Game question is a real chart. Try reading the trend and levels yourself.",
-    "openGame": "Open the Trading Game",
-    "levelEyebrow": "Level {n}"
+    "practiceBody": "Pass the Level 1 to {needed} exams while signed in, and the Demo Account opens: a virtual balance on real historical charts.",
+    "levelEyebrow": "Level {n}",
+    "openDemo": "See the Demo Account"
   },
   "lesson": {
     "fallbackTitle": "Lesson",
@@ -69,7 +69,7 @@
   "kamusPage": {
     "title": "Trading Glossary",
     "eyebrow": "Glossary",
-    "body": "Terms that come up often on charts and in questions, explained briefly. In the Trading Game, underlined terms can be tapped to open the same explanation."
+    "body": "Terms that come up often on charts and in the lessons, explained briefly. In the lessons, underlined terms can be tapped to open the same explanation."
   },
   "draft": {
     "title": "Sample content.",

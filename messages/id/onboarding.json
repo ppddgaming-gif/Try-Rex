@@ -110,13 +110,13 @@
   "motivationLines": {
     "social": "Konten trading di sosial media jarang menunjukkan kalahnya. Di sini kamu lihat semuanya, termasuk saat analisis yang bagus tetap meleset.",
     "circle": "Sekarang kamu bisa lihat sendiri apa yang mereka lakukan, tanpa mempertaruhkan uang siapa pun.",
-    "income": "Sebelum uang sungguhan, latih dulu keputusannya. Target harianmu membangun kebiasaan, bukan janji keuntungan.",
-    "lost": "Setelah setiap soal, buka “Bedah soal ini”. Di situ kelihatan di mana keputusan meleset dan kenapa."
+    "income": "Sebelum uang sungguhan, latih dulu keputusannya. Yang dibangun di sini kebiasaan, bukan janji keuntungan.",
+    "lost": "Di Akun Demo, setiap trade dinilai dari prosesnya. Di situ kelihatan di mana keputusan meleset dan kenapa."
   },
   "stepOf": "{n} dari {total}",
   "done": "Selesai",
   "railTitle": "Lima pertanyaan, lalu kita mulai.",
-  "railBody": "Jawabannya menentukan jalur latihan dan tingkat kesulitan soal pertamamu. Tidak ada jawaban salah — termasuk “belum tahu”.",
+  "railBody": "Jawabannya membantu kami mengenalmu, dan bisa kamu ulangi kapan saja. Tidak ada jawaban salah — termasuk “belum tahu”.",
   "progressLabel": "Progres kuis",
   "skip": "Lewati kuis, pakai pengaturan standar",
   "carried": "Jawaban kuismu sebelumnya sudah disimpan ke akunmu.",
@@ -132,28 +132,21 @@
   "next": "Lanjut",
   "back": "Kembali",
   "result": {
-    "startLevel": "Mulai di tingkat",
-    "focus": "Fokus pair",
-    "allPairs": "Semua pair",
-    "dailyGoal": "Target harian",
-    "goalCount": "{n} soal",
-    "noGoal": "Tanpa target",
     "experience": "Pengalaman",
     "defaultEyebrow": "Pengaturan standar",
-    "readyEyebrow": "Jalurmu siap",
+    "readyEyebrow": "Kuis selesai",
     "defaultTitle": "Oke, kita mulai dari dasar.",
-    "readyTitle": "Ini jalur latihanmu.",
-    "start": "Mulai soal pertama",
+    "readyTitle": "Ini jawabanmu.",
+    "start": "Mulai belajar",
     "signUp": "Buat akun untuk simpan profil",
-    "redo": "Ulangi kuis"
+    "redo": "Ulangi kuis",
+    "skill": "Membaca chart"
   },
   "plan": {
-    "title": "Jalur latihan",
-    "lead": "Diatur dari jawaban kuis awalmu.",
-    "skipped": "Kamu melewati kuis awal, jadi latihan memakai pengaturan standar.",
+    "title": "Kuis awal",
+    "lead": "Jawabanmu di kuis awal.",
+    "skipped": "Kamu melewati kuis awal.",
     "notTaken": "Kamu belum mengisi kuis awal.",
-    "retake": "Ulangi kuis awal",
-    "dataTitle": "Data latihan",
-    "dataLead": "Menghapus XP, streak, dan riwayat jawabanmu."
+    "retake": "Ulangi kuis awal"
   }
 }

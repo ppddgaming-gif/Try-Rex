@@ -104,16 +104,15 @@ describe("English counts", () => {
       (t as unknown as { markup: (k: string, v: object) => string }).markup(key, { ...values, num: (c: string) => c })
   }
 
-  it("says 1 day, 2 days (not 1 days)", () => {
+  it("says 1 trade, 3 trades (not 1 trades)", () => {
     const en = markup("en")
-    expect(en("progress.streak.days", { n: 1 })).toBe("1 day in a row")
-    expect(en("progress.streak.days", { n: 3 })).toBe("3 days in a row")
+    expect(en("progress.skillSources.demo", { n: 1 })).toBe("1 Demo Account trade")
+    expect(en("progress.skillSources.demo", { n: 3 })).toBe("3 Demo Account trades")
     expect(en("demo.ui.desk.openOn", { n: 1 })).toBe("1 open position on this pair")
     expect(en("demo.ui.dashboard.continueTrading", { n: 1 })).toBe("Continue trading · 1 open trade")
-    expect(en("game.challenge.situation.supportOnly", { s: 1 })).toBe("Support is 1 pip below the current price.")
   })
 
   it("keeps Indonesian thousands separators on public counts", () => {
-    expect(markup("id")("landing.stats.answers", { answers: 1234 })).toBe(", 1.234 soal sudah dijawab")
+    expect(markup("id")("landing.stats.players", { players: 1234 })).toBe("1.234 trader sudah bergabung")
   })
 })

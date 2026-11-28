@@ -5,14 +5,14 @@
     "heading": "Semua dasar trading, satu tempat.",
     "body": "{n} level, dari dasar-dasar forex sampai psikologi dan evaluasi. Setiap level ditutup dengan ujian {q} soal pilihan ganda: jawab benar minimal {pass} untuk membuka level berikutnya.",
     "kamus": "Kamus Trading",
-    "kamusBody": "<num>{n}</num> istilah, dijelaskan dalam satu atau dua kalimat. Istilah yang sama bisa diketuk di Trading Game.",
+    "kamusBody": "<num>{n}</num> istilah, dijelaskan dalam satu atau dua kalimat. Istilah yang sama bisa diketuk di materi.",
     "asesmen": "Asesmen",
     "asesmenBody": "Paket soal: skenario chart dari data historis dan pilihan ganda dari materi Belajar 101.",
     "minutes": "{n} menit",
     "practiceTitle": "Teori sudah, saatnya praktik.",
-    "practiceBody": "Setiap soal di Trading Game adalah chart asli. Coba baca trend dan levelnya sendiri.",
-    "openGame": "Buka Trading Game",
-    "levelEyebrow": "Level {n}"
+    "practiceBody": "Lulus ujian Level 1 sampai {needed} saat masuk dengan akun, lalu Akun Demo terbuka: saldo virtual di chart historis asli.",
+    "levelEyebrow": "Level {n}",
+    "openDemo": "Lihat Akun Demo"
   },
   "lesson": {
     "fallbackTitle": "Materi",
@@ -69,7 +69,7 @@
   "kamusPage": {
     "title": "Kamus Trading",
     "eyebrow": "Kamus",
-    "body": "Istilah yang sering muncul di chart dan di soal, dijelaskan singkat. Di Trading Game, istilah bergaris bisa diketuk untuk membuka penjelasan yang sama."
+    "body": "Istilah yang sering muncul di chart dan di materi, dijelaskan singkat. Di materi, istilah bergaris bisa diketuk untuk membuka penjelasan yang sama."
   },
   "draft": {
     "title": "Materi contoh.",

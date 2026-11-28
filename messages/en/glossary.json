@@ -61,7 +61,7 @@
     },
     "h4": {
       "term": "H4",
-      "short": "The 4-hour timeframe: each candle sums up 4 hours of price. Every Trading Game question uses H4."
+      "short": "The 4-hour timeframe: each candle sums up 4 hours of price."
     },
     "trend": {
       "term": "Trend",
@@ -78,12 +78,12 @@
     "support": {
       "term": "Support",
       "short": "A price area where declines have stalled and bounced several times. The more often it's touched, the more the market watches it.",
-      "example": "In the Trading Game, support is drawn as a dashed green band."
+      "example": "On the Learn 101 lesson charts, support is drawn as a dashed green band."
     },
     "resistance": {
       "term": "Resistance",
       "short": "A price area where rallies have stalled and turned down several times. The opposite of support.",
-      "example": "In the Trading Game, resistance is drawn as a dashed red band."
+      "example": "On the Learn 101 lesson charts, resistance is drawn as a dashed red band."
     },
     "rentang": {
       "term": "Price range",
