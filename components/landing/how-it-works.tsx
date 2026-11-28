@@ -1,13 +1,12 @@
-import { BookOpen, Gamepad2, LayoutDashboard, Wallet } from "lucide-react"
+import { BookOpen, LayoutDashboard, Wallet } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { FACTS } from "@/lib/landing-facts"
 
 // Words: landing.how.<key>.title / .body.
 const steps = [
   { key: "s1", icon: BookOpen, step: "01" },
-  { key: "s2", icon: Gamepad2, step: "02" },
-  { key: "s3", icon: Wallet, step: "03" },
-  { key: "s4", icon: LayoutDashboard, step: "04" },
+  { key: "s2", icon: Wallet, step: "02" },
+  { key: "s3", icon: LayoutDashboard, step: "03" },
 ]
 
 export function HowItWorks() {
@@ -25,7 +24,7 @@ export function HowItWorks() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {steps.map((s) => {
             const Icon = s.icon
             return (

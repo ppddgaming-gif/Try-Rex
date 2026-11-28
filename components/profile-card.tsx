@@ -6,16 +6,16 @@ import { useTranslations } from "next-intl"
 import { signOut } from "@/lib/auth-actions"
 import { Avatar } from "@/components/avatar"
 import { LevelXp } from "@/components/progress/level-xp"
-import { Streak } from "@/components/progress/streak"
 import { Rex } from "@/components/rex-mascot"
 
 export type ProfileSummary = { name: string; username: string | null; avatarUrl: string | null }
 
 /**
  * Account block at the foot of the sidebar and the mobile menu. `profile` is
- * the signed-in player, or null for a guest. Level, XP and streak come from
- * the player's real progress (lib/progress), guests included, and update the
- * moment an answer is recorded.
+ * the signed-in player, or null for a guest. Level and XP come from the
+ * player's real progress (lib/progress): the Disiplin XP of their Akun Latihan
+ * trades, updated the moment a trade earns it. Guests can't earn XP, so they
+ * see none.
  */
 export function ProfileCard({
   profile,
@@ -28,7 +28,7 @@ export function ProfileCard({
 }) {
   const t = useTranslations("nav.profile")
   return (
-    <div className={`profile-card glass-card rounded-2xl p-4 ${className}`}>
+    <div className={`profile-card glass-card rounded-2xl p-4 ${className}`} data-tour="profile-card">
       {/* Collapsed sidebar: just the face, linking to Settings (or sign-in). */}
       <Link
         href={profile ? "/pengaturan#profil" : "/login"}
@@ -74,19 +74,17 @@ export function ProfileCard({
         </div>
       )}
 
-      <div className="mt-4">
-        <LevelXp />
-      </div>
-      <div className="mt-4">
-        <Streak />
-      </div>
-
       {profile ? (
-        <form action={signOut} className="mt-4">
-          <button type="submit" className="btn btn-ghost btn-sm w-full">
-            <LogOut className="h-4 w-4" /> {t("signOut")}
-          </button>
-        </form>
+        <>
+          <div className="mt-4">
+            <LevelXp />
+          </div>
+          <form action={signOut} className="mt-4">
+            <button type="submit" className="btn btn-ghost btn-sm w-full">
+              <LogOut className="h-4 w-4" /> {t("signOut")}
+            </button>
+          </form>
+        </>
       ) : (
         <div className="mt-4 flex flex-col gap-2">
           <p className="text-xs leading-relaxed text-muted-foreground">

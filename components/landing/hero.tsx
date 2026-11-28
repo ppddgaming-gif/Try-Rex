@@ -3,7 +3,6 @@ import Link from "next/link"
 import { ArrowDown, ArrowUpRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { RexArt } from "@/components/rex-mascot"
-import { GlowPanel, HeroShowcase } from "./showcase"
 
 // The hero builds in on load, top to bottom, each line a beat after the last.
 const delay = (ms: number) => ({ "--enter-delay": `${ms}ms` }) as CSSProperties
@@ -49,7 +48,7 @@ export function Hero() {
         </p>
 
         <div className="enter mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={delay(240)}>
-          <Link href="/trading-game" className="btn btn-lg w-full sm:w-auto">
+          <Link href="/belajar" className="btn btn-lg w-full sm:w-auto">
             {t("cta")}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
@@ -61,13 +60,6 @@ export function Hero() {
         <p className="enter mt-4 text-xs text-faint" style={delay(300)}>
           {t("note")}
         </p>
-      </div>
-
-      {/* Hero showcase: a real question from the game */}
-      <div className="enter-focus mt-12" style={delay(360)}>
-        <GlowPanel className="sm:py-12 lg:px-16">
-          <HeroShowcase />
-        </GlowPanel>
       </div>
     </section>
   )

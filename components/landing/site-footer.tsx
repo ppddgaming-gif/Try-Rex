@@ -8,7 +8,6 @@ const cols = [
     title: "product",
     links: [
       { key: "dashboard", href: "/dashboard" },
-      { key: "game", href: "/trading-game" },
       { key: "demo", href: "/akun-latihan" },
     ],
   },

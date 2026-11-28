@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
-import { ArrowLeft, LineChart } from "lucide-react"
+import { ArrowLeft, BookOpen } from "lucide-react"
 import { BrandMark } from "@/components/brand-mark"
 import { RexArt } from "@/components/rex-mascot"
 
@@ -22,8 +22,8 @@ export default function NotFound() {
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("heading")}</h1>
         <p className="mt-3 max-w-sm text-muted-foreground">{t("body")}</p>
         <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-          <Link href="/trading-game" className="btn">
-            <LineChart className="h-4 w-4" /> {t("game")}
+          <Link href="/belajar" className="btn">
+            <BookOpen className="h-4 w-4" /> {t("learn")}
           </Link>
           <Link href="/" className="btn btn-ghost">
             <ArrowLeft className="h-4 w-4" /> {t("home")}

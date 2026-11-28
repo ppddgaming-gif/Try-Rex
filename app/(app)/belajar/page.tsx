@@ -6,6 +6,7 @@ import { Card } from "@/components/card"
 import { LearnProgressRing, LessonStatus } from "@/components/learn/lesson-done"
 import { LevelStatus, LockBadge } from "@/components/learn/level-gate"
 import { RexArt } from "@/components/rex-mascot"
+import { UNLOCK } from "@/lib/demo/config"
 import { GLOSSARY } from "@/lib/glossary"
 import type { Locale } from "@/lib/i18n/locale"
 import { LESSONS, LEVELS } from "@/lib/learn/content"
@@ -111,9 +112,9 @@ export default async function LearnPage() {
 
       <Card className="glow-card mt-12 flex flex-col items-center gap-4 text-center sm:p-10">
         <p className="font-display text-2xl font-bold">{t("hub.practiceTitle")}</p>
-        <p className="max-w-md text-sm text-muted-foreground">{t("hub.practiceBody")}</p>
-        <Link href="/trading-game" className="btn">
-          {t("hub.openGame")} <ArrowRight className="h-4 w-4" />
+        <p className="max-w-md text-sm text-muted-foreground">{t("hub.practiceBody", { needed: UNLOCK.EXAM_LEVELS })}</p>
+        <Link href="/akun-latihan" className="btn">
+          {t("hub.openDemo")} <ArrowRight className="h-4 w-4" />
         </Link>
       </Card>
     </div>

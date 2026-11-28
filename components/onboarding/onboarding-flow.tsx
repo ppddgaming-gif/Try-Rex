@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowRight, CalendarCheck, Gauge, LineChart } from "lucide-react"
+import { ArrowLeft, ArrowRight, Gauge, LineChart } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { AvatarUploader } from "@/components/account/avatar-uploader"
 import { ProfileForm } from "@/components/account/account-forms"
@@ -14,7 +14,6 @@ import {
   QUESTIONS,
   answerLabelKey,
   isMotivation,
-  planFrom,
   type Answers,
   type OnboardingRecord,
 } from "@/lib/onboarding"
@@ -360,20 +359,20 @@ function ResultStep({
   onStart: () => void
   onRedo: () => void
 }) {
-  const plan = planFrom(record)
   const skipped = !record || record.skipped
   const t = useTranslations("onboarding")
-  const tl = useTranslations("common.levels")
-  const focusKey = skipped ? null : answerLabelKey("focus", record?.answers.focus)
-  const items = [
-    { icon: Gauge, label: t("result.startLevel"), value: tl(plan.level) },
-    { icon: LineChart, label: t("result.focus"), value: focusKey ? t(focusKey) : t("result.allPairs") },
-    {
-      icon: CalendarCheck,
-      label: t("result.dailyGoal"),
-      value: plan.dailyGoal ? t("result.goalCount", { n: plan.dailyGoal }) : t("result.noGoal"),
-    },
-  ]
+  const motivation = skipped ? null : record.answers.motivation
+  // The player's own self-assessment, shown back as they gave it.
+  const answer = (id: "experience" | "skill") => {
+    const key = skipped ? null : answerLabelKey(id, record.answers[id])
+    return key ? t(key) : "—"
+  }
+  const items = skipped
+    ? []
+    : [
+        { icon: Gauge, label: t("result.experience"), value: answer("experience") },
+        { icon: LineChart, label: t("result.skill"), value: answer("skill") },
+      ]
 
   return (
     <div className="step-forward">
@@ -383,21 +382,23 @@ function ResultStep({
         {skipped ? t("result.defaultTitle") : t("result.readyTitle")}
       </h1>
 
-      <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-        {items.map((it, i) => (
-          <div key={it.label} className="glass-card enter rounded-2xl p-4" style={delay(120 + i * 70)}>
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <it.icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {it.label}
-            </dt>
-            <dd className="mt-1.5 font-display text-lg font-bold">{it.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {items.length > 0 && (
+        <dl className="mt-8 grid gap-3 sm:grid-cols-2">
+          {items.map((it, i) => (
+            <div key={it.label} className="glass-card enter rounded-2xl p-4" style={delay(120 + i * 70)}>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <it.icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {it.label}
+              </dt>
+              <dd className="mt-1.5 font-display text-lg font-bold">{it.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
-      {isMotivation(plan.motivation) && (
+      {isMotivation(motivation) && (
         <p className="enter mt-6 flex gap-3 rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground" style={delay(360)}>
           <Rex size={28} className="mt-0.5" />
-          {t(`motivationLines.${plan.motivation}`)}
+          {t(`motivationLines.${motivation}`)}
         </p>
       )}
 

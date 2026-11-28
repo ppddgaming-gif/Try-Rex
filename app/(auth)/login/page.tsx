@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {t("or")}
         <span className="h-px flex-1 bg-border" />
       </div>
-      <Link href="/trading-game" className="btn btn-ghost w-full">
+      <Link href="/belajar" className="btn btn-ghost w-full">
         {t("playAsGuest")}
       </Link>
     </div>

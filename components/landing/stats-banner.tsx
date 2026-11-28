@@ -6,7 +6,6 @@ import { getPublicStats } from "@/lib/public-stats"
 export async function StatsBanner() {
   const stats = await getPublicStats()
   const players = stats?.players ?? 0
-  const answers = stats?.answers ?? 0
   // Numbers are formatted by the message (ICU), in the reader's locale.
   const t = await getTranslations("landing.stats")
   const num = (c: React.ReactNode) => <span className="font-mono text-foreground">{c}</span>
@@ -19,7 +18,6 @@ export async function StatsBanner() {
           <>
             {t("dash")}
             {t.rich("players", { players, num })}
-            {answers > 0 && t.rich("answers", { answers, num })}
             {t("end")}
           </>
         ) : (

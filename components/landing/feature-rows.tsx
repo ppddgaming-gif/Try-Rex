@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { FACTS } from "@/lib/landing-facts"
-import { DemoMockup, ExplanationMockup, GlowPanel, LevelsMockup, RevealMockup } from "./showcase"
+import { DemoMockup, GlowPanel, LevelsMockup } from "./showcase"
 
 /** Words: landing.features.<key>.eyebrow / .title / .body / .points.<n>. */
 type Feature = {
@@ -13,8 +13,6 @@ type Feature = {
 
 const features: Feature[] = [
   { key: "learn", mockup: <LevelsMockup />, points: 3 },
-  { key: "game", mockup: <RevealMockup />, points: 3, reverse: true },
-  { key: "explanation", mockup: <ExplanationMockup />, points: 3 },
   { key: "demo", mockup: <DemoMockup />, points: 4, reverse: true },
 ]
 

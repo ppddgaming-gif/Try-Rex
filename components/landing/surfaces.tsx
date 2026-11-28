@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowUpRight, BookA, BookOpen, Compass, Home, LineChart, Wallet } from "lucide-react"
+import { ArrowUpRight, BookA, BookOpen, Compass, Home, Wallet } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { FACTS } from "@/lib/landing-facts"
 
@@ -8,7 +8,6 @@ import { FACTS } from "@/lib/landing-facts"
 const surfaces = [
   { key: "start", icon: Compass, href: "/start" },
   { key: "learn", icon: BookOpen, href: "/belajar" },
-  { key: "game", icon: LineChart, href: "/trading-game" },
   { key: "demo", icon: Wallet, href: "/akun-latihan" },
   { key: "dashboard", icon: Home, href: "/dashboard" },
   { key: "kamus", icon: BookA, href: "/belajar/kamus" },

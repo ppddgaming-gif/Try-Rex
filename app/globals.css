@@ -822,23 +822,6 @@ p {
   animation: none;
 }
 
-/* Trading game: chart and situation morph between questions and on submit.
-   The old frame bows out fast so the two never read as a double image. */
-::view-transition-group(game-chart),
-::view-transition-group(game-situation) {
-  animation-duration: 0.45s;
-  animation-timing-function: var(--ease-out-expo);
-}
-::view-transition-old(game-chart),
-::view-transition-old(game-situation) {
-  animation-duration: 0.2s;
-}
-::view-transition-new(game-chart),
-::view-transition-new(game-situation) {
-  animation-duration: 0.45s;
-  animation-timing-function: var(--ease-out-expo);
-}
-
 /* Clicks during the brief transition reach the live page, not the overlay. */
 ::view-transition {
   pointer-events: none;
@@ -866,7 +849,6 @@ p {
   .float,
   .aurora::before,
   .aurora::after,
-  .flicker,
   .shimmer,
   .confetti,
   .tour-ring,
@@ -908,7 +890,7 @@ p {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
-:root[data-motion="reduce"] :is(.reveal, .reveal-tilt, .skeleton, .xp-chip, .toast-life, .float, .flicker, .shimmer, .confetti, .tour-ring, .tour-dim, .tour-card),
+:root[data-motion="reduce"] :is(.reveal, .reveal-tilt, .skeleton, .xp-chip, .toast-life, .float, .shimmer, .confetti, .tour-ring, .tour-dim, .tour-card),
 :root[data-motion="reduce"] .aurora::before,
 :root[data-motion="reduce"] .aurora::after {
   animation: none !important;
@@ -1030,25 +1012,7 @@ p {
   pointer-events: none;
 }
 
-/* A lit streak flame breathes. */
-@keyframes flicker {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  30% {
-    transform: scale(1.08) rotate(-4deg);
-  }
-  60% {
-    transform: scale(0.96) rotate(3deg);
-  }
-}
-.flicker {
-  transform-origin: 50% 90%;
-  animation: flicker 1.6s ease-in-out infinite;
-}
-
-/* A light sweep across something new or earned (combo chip, lesson badge). */
+/* A light sweep across something new or earned (a lesson badge). */
 @keyframes shimmer {
   from {
     background-position: 200% 0;

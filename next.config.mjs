@@ -19,6 +19,10 @@ const nextConfig = {
         : []),
     ],
   },
+  // The Trading Game was removed; old links and bookmarks land on Belajar 101.
+  async redirects() {
+    return [{ source: "/trading-game", destination: "/belajar", permanent: true }]
+  },
 }
 
 // next-intl reads its per-request config from i18n/request.ts.

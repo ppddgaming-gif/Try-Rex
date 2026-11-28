@@ -28,7 +28,7 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/trading-game"
+              href="/belajar"
               className="btn btn-lg w-full sm:w-auto"
             >
               {t("start")}
