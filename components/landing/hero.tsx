@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowDown, ArrowUpRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { RexArt } from "@/components/rex-mascot"
+import { Rex3D } from "./rex-3d"
 import { GlowPanel, HeroShowcase } from "./showcase"
 
 // The hero builds in on load, top to bottom, each line a beat after the last.
@@ -14,9 +15,9 @@ export function Hero() {
     <section className="relative isolate mx-auto max-w-7xl px-5 pt-20 pb-10 lg:px-8 lg:pt-28">
       {/* Slow-drifting warm light behind the headline. */}
       <div className="aurora" aria-hidden="true" />
-      {/* Rex beside the headline where there's room; `enter` and `float` sit on separate elements so their transforms don't fight. */}
+      {/* Rex in 3D beside the headline where there's room; `enter` and `float` sit on separate elements so their transforms don't fight. */}
       <div className="enter absolute top-24 right-4 hidden xl:block 2xl:right-12" style={delay(200)}>
-        <RexArt size={220} mood="explain" priority className="float" />
+        <Rex3D size={240} />
       </div>
       <div className="mx-auto max-w-3xl text-center">
         {/* Narrower screens: a smaller Rex above the badge. */}

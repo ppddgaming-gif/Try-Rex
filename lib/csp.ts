@@ -30,7 +30,9 @@ export function buildCsp({
     ["default-src", "'self'"],
     // Only scripts carrying this response's nonce run, plus whatever those load.
     // next dev needs eval for its error overlay; production never does.
-    ["script-src", "'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
+    // 'wasm-unsafe-eval' lets WebAssembly compile (three.js, under the landing hero's 3D Rex,
+    // starts its mesh decoder on import). It does not allow eval() or new Function().
+    ["script-src", "'self'", `'nonce-${nonce}'`, "'strict-dynamic'", "'wasm-unsafe-eval'", ...(dev ? ["'unsafe-eval'"] : [])],
     // The app sets style={{ }} attributes throughout (chart geometry, meter
     // widths). Don't add the nonce here: a nonce makes browsers ignore
     // 'unsafe-inline', which would drop every one of them.

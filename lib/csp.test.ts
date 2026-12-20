@@ -19,7 +19,7 @@ const dev = parse(buildCsp({ nonce: "N0NCE", supabaseUrl: SUPABASE, dev: true })
 describe("buildCsp", () => {
   it.each([
     ["default-src", ["'self'"]],
-    ["script-src", ["'self'", "'nonce-N0NCE'", "'strict-dynamic'"]],
+    ["script-src", ["'self'", "'nonce-N0NCE'", "'strict-dynamic'", "'wasm-unsafe-eval'"]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "blob:", "data:"]],
     ["font-src", ["'self'"]],
