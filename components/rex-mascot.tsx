@@ -1,31 +1,32 @@
 import Image from "next/image"
 
-/** The four faces the small SVG Rex can draw (logo and chrome). */
+/** The four faces the small Rex shows (logo and chrome). */
 export type RexMood = "neutral" | "happy" | "grimace" | "thinking"
 
 /**
- * Rex's illustrated expressions (public/maskot/rexy-*.webp, 600×600,
- * transparent). Used wherever Rex reacts; the SVG `Rex` stays for the logo
- * and anything under ~40px, where a full-body drawing can't be read.
+ * Rex's expressions (public/maskot/rex-*.webp, 600×600, transparent),
+ * rendered from the 3D model. Used wherever Rex reacts; the head-only `Rex`
+ * is for the logo and anything under ~40px, where a full body can't be read.
+ * A changed picture gets a new file name: the image optimizer caches by URL.
  */
 export type RexArtMood = RexMood | "sad" | "angry" | "dizzy" | "tired" | "explain"
 
 const ART: Record<RexArtMood, string> = {
-  happy: "rexy-senang",
-  sad: "rexy-sedih",
-  angry: "rexy-marah",
-  thinking: "rexy-berpikir",
-  dizzy: "rexy-pusing",
-  grimace: "rexy-pusing",
-  tired: "rexy-lelah",
-  explain: "rexy-menjelaskan",
-  neutral: "rexy-menjelaskan",
+  happy: "rex-happy",
+  sad: "rex-sad",
+  angry: "rex-angry",
+  thinking: "rex-thinking",
+  dizzy: "rex-dizzy",
+  grimace: "rex-dizzy",
+  tired: "rex-tired",
+  explain: "rex-explain",
+  neutral: "rex-explain",
 }
 
 /**
- * Rex as an illustration, in a fixed square box (no layout shift while it
- * loads). Decorative unless `label` is given. The drawing leaves room around
- * the body, so pick a size about a third larger than the SVG would need.
+ * Rex's full body, in a fixed square box (no layout shift while it loads).
+ * Decorative unless `label` is given. The picture leaves room around the
+ * body, so pick a size about a third larger than the head-only Rex needs.
  */
 export function RexArt({
   mood = "neutral",
@@ -59,62 +60,12 @@ export function RexArt({
   )
 }
 
-// Paths are taken as-is from the design's component sheet on a 72-unit grid.
-// Rex reacts to results rather than sitting there as a static logo: neutral
-// for chrome and idle screens, happy for a good score, a grimace for a risky
-// decision, thinking while an answer or evaluation is pending.
-function Face({ mood }: { mood: RexMood }) {
-  switch (mood) {
-    case "happy":
-      return (
-        <>
-          <path d="M40 41l3.2 5 3.2-5z" fill="var(--rex-tooth)" />
-          <path d="M50 41l3.2 5 3.2-5z" fill="var(--rex-tooth)" />
-          <path d="M25 21.5c3-3 10-3 13 0" stroke="var(--rex-shade)" strokeWidth="4" strokeLinecap="round" fill="none" />
-          <path d="M27 30c1.6-2.4 5.4-2.4 7 0" stroke="var(--rex-eye)" strokeWidth="3.6" strokeLinecap="round" fill="none" />
-        </>
-      )
-    case "grimace":
-      return (
-        <>
-          <path d="M42 41v8M50 41v8M58 41v8" stroke="var(--rex-tooth)" strokeWidth="2.4" />
-          <path d="M25 24c3-2.6 10-2.6 13 0" stroke="var(--rex-shade)" strokeWidth="4" strokeLinecap="round" fill="none" />
-          <path d="M26 29.5h9" stroke="var(--rex-eye)" strokeWidth="4" strokeLinecap="round" />
-        </>
-      )
-    case "thinking":
-      return (
-        <>
-          <path d="M40 41l3.2 5 3.2-5z" fill="var(--rex-tooth)" />
-          <path d="M22 20.5l15 3.5" stroke="var(--rex-shade)" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="31" cy="29.5" r="5" fill="var(--rex-eye)" />
-          <circle cx="33" cy="28" r="1.8" fill="var(--rex-tooth)" />
-          <path
-            d="M56 16c3.6 0 5.6 2.2 5.6 4.6 0 3-3.8 3.2-3.8 5.8"
-            stroke="var(--rex-shade)"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <circle cx="57.8" cy="30.6" r="1.9" fill="var(--rex-shade)" />
-        </>
-      )
-    default:
-      return (
-        <>
-          <path d="M40 41l3.2 5 3.2-5z" fill="var(--rex-tooth)" />
-          <path d="M50 41l3.2 5 3.2-5z" fill="var(--rex-tooth)" />
-          <rect x="24" y="19" width="15" height="4.5" rx="2.2" fill="var(--rex-shade)" />
-          <circle cx="31" cy="29" r="5" fill="var(--rex-eye)" />
-          <circle cx="32.8" cy="27.2" r="1.8" fill="var(--rex-tooth)" />
-        </>
-      )
-  }
-}
-
 /**
- * Rex, drawn in SVG. Decorative unless `label` is given, in which case it is
- * exposed to assistive tech as an image with that name.
+ * Small Rex for the logo, nav, avatar and anything under ~40px: his 3D head
+ * (public/maskot/rex-head-*.webp, rendered from rex-3d.glb). He reacts rather
+ * than sitting there as a static logo: neutral for chrome and idle screens,
+ * happy for a good score, a grimace for a risky decision, thinking while an
+ * answer or evaluation is pending. Decorative unless `label` is given.
  */
 export function Rex({
   mood = "neutral",
@@ -128,19 +79,16 @@ export function Rex({
   className?: string
 }) {
   return (
-    <svg
-      viewBox="0 0 72 72"
+    <Image
+      src={`/maskot/rex-head-${mood}.webp`}
       width={size}
       height={size}
-      className={`shrink-0 ${className}`}
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-    >
-      <path d="M20 16l-4-8 10 3zM31 13l-3-8 9 4z" fill="var(--rex-shade)" />
-      <rect x="10" y="14" width="36" height="36" rx="15" fill="var(--primary)" />
-      <rect x="34" y="27" width="30" height="21" rx="9" fill="var(--primary)" />
-      <path d="M34 41h27a3 3 0 0 1 3 3v1a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z" fill="var(--rex-mouth)" />
-      <Face mood={mood} />
-    </svg>
+      alt={label ?? ""}
+      aria-hidden={label ? undefined : true}
+      draggable={false}
+      className={`shrink-0 select-none object-contain ${className}`}
+      style={{ width: size, height: size }}
+    />
   )
 }
 

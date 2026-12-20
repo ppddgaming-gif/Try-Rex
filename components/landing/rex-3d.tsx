@@ -83,7 +83,7 @@ export function Rex3D({ size }: { size: number }) {
           disable-pan=""
           interaction-prompt="none"
           shadow-intensity="0.7"
-          camera-orbit="20deg 80deg auto"
+          camera-orbit="-22deg 82deg auto"
           {...(viewer.still ? {} : { "auto-rotate": "", "auto-rotate-delay": "0", "rotation-per-second": "18deg" })}
           className={["absolute inset-0 h-full w-full transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0"].join(" ")}
           style={{ "--poster-color": "transparent", touchAction: "pan-y" } as CSSProperties}
