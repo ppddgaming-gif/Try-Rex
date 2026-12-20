@@ -566,7 +566,8 @@
         "trendline": "Trendline",
         "rectangle": "Rectangle",
         "hline": "Horizontal line",
-        "path": "Path (double-click to finish)"
+        "path": "Path (double-click to finish)",
+        "measure": "Measure (M): drag, or tap twice"
       },
       "toolsNote": "Drawings are only an aid for your analysis: they aren't scored and give no advice. Saved per account, per pair.",
       "indicators": "Indicators",
@@ -612,7 +613,13 @@
       "toLatest": "Back to latest",
       "zoomHint": "Scroll or pinch with two fingers to zoom. Drag the chart (Select mode) to the left to see past candles; earlier ones load automatically.",
       "olderLoading": "Loading earlier candles…",
-      "olderEnd": "Start of the chart history"
+      "olderEnd": "Start of the chart history",
+      "measure": {
+        "readout": "{pips} pips · {candles, plural, one {# candle} other {# candles}} · {time} · {percent}%",
+        "days": "{n}d",
+        "hours": "{n}h",
+        "minutes": "{n}m"
+      }
     },
     "video": {
       "eyebrow": "Tutorial",

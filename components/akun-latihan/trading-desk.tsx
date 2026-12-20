@@ -14,6 +14,7 @@ import {
   LoaderCircle,
   Minus,
   MousePointer2,
+  Ruler,
   Slash,
   Spline,
   Square,
@@ -72,6 +73,7 @@ const TOOLS: { id: Tool; icon: React.ElementType }[] = [
   { id: "trendline", icon: Slash },
   { id: "rectangle", icon: Square },
   { id: "hline", icon: Minus },
+  { id: "measure", icon: Ruler },
   { id: "path", icon: Spline },
 ]
 
@@ -319,6 +321,9 @@ export function TradingDesk({
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault()
         undo()
+      } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "m") {
+        // M toggles the measure tool.
+        setTool((cur) => (cur === "measure" ? "select" : "measure"))
       }
     }
     window.addEventListener("keydown", onKey)
