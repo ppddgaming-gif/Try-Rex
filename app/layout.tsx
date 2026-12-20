@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google"
 import localFont from "next/font/local"
+import { headers } from "next/headers"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 import { SpotlightRoot } from "@/components/spotlight-root"
@@ -67,6 +68,8 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const locale = await getLocale()
+  // Set by proxy.ts. Without it the policy would block PREFS_BOOT.
+  const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
     // The server renders the default preferences; PREFS_BOOT swaps in the
     // saved ones before first paint, so <html> legitimately differs from the
@@ -78,7 +81,8 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT }} />
+        {/* Browsers hide a nonce from the DOM once parsed, so it never matches on hydration. */}
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREFS_BOOT }} />
       </head>
       <body className="text-foreground">
         {/* Inherits the locale and the messages from i18n/request.ts. */}
