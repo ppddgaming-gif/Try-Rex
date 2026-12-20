@@ -23,6 +23,7 @@ import {
   type Scale,
 } from "@/lib/live/geometry"
 import type { IndicatorId, Series } from "@/lib/live/indicators"
+import { measure } from "@/lib/live/measure"
 import { dayTimeLabel, indexToTime, timeToIndex } from "@/lib/live/time"
 
 /** A candle as the browser has it: `t` in seconds relative to now. */
@@ -31,8 +32,8 @@ export type ChartCandle = { t: number; o: number; h: number; l: number; c: numbe
 /** A level of the open position, drawn across the plot with its price on the axis. */
 export type ChartLevel = { kind: "entry" | "sl" | "tp"; price: number; label: string }
 
-/** "select" or a drawing kind; positions come as buy and sell. */
-export type Tool = "select" | Exclude<DrawingKind, "position"> | "position-buy" | "position-sell"
+/** "select", a drawing kind (positions come as buy and sell), or the measure tool, which draws nothing that is kept. */
+export type Tool = "select" | Exclude<DrawingKind, "position"> | "position-buy" | "position-sell" | "measure"
 
 /** Each indicator's colour token and label. EMAs share the price scale; RSI has its own panel. */
 export const INDICATOR_STYLE: Record<IndicatorId, { color: string; label: string }> = {
@@ -81,6 +82,8 @@ type Draft =
   | { mode: "create"; kind: "trendline" | "rectangle"; a: Point; b: Point; moved: boolean }
   | { mode: "path"; points: Point[] }
   | { mode: "drag"; id: string; handle: string; from: Point; original: Drawing; current: Drawing }
+  /** A measurement: follows the pointer until `done`, then stays until the next press, Escape or a tool change. */
+  | { mode: "measure"; a: Point; b: Point; done: boolean }
 
 const TOL_MOUSE = 6
 const TOL_TOUCH = 14
@@ -292,6 +295,10 @@ export function LiveChart({
       setDraft(null)
       return commitNew({ id: newId(), kind: done.kind, a: done.a, b: done.b })
     }
+    if (draft?.mode === "measure" && !draft.done) {
+      // Tap-tap: the second tap ends the measurement.
+      return setDraft({ ...draft, b: pt, done: true })
+    }
 
     switch (tool) {
       case "select": {
@@ -317,6 +324,9 @@ export function LiveChart({
         return setDraft({ mode: "path", points: [pt, pt] })
       case "hline":
         return commitNew({ id: newId(), kind: "hline", p: pt.p })
+      case "measure":
+        // A new press replaces the last measurement. Never committed: nothing is saved or sent.
+        return setDraft({ mode: "measure", a: pt, b: pt, done: false })
       case "position-buy":
       case "position-sell": {
         // Neutral starting size: equal distances to SL and TP, which the player then moves.
@@ -361,6 +371,10 @@ export function LiveChart({
       return setDraft({ ...draft, b: pt, moved })
     }
     if (draft.mode === "path") return setDraft({ mode: "path", points: [...draft.points.slice(0, -1), pt] })
+    if (draft.mode === "measure") {
+      if (!draft.done) setDraft({ ...draft, b: pt })
+      return
+    }
     if (draft.mode === "drag") setDraft({ ...draft, current: dragged(draft, pt) })
   }
 
@@ -406,6 +420,13 @@ export function LiveChart({
         setDraft(null)
         commitNew({ id: newId(), kind: draft.kind, a: draft.a, b: draft.b })
       }
+      return
+    }
+    if (draft.mode === "measure") {
+      // A drag ends it on release; a plain tap waits for the second tap.
+      const { x, y } = local(e)
+      const a = project(draft.a)
+      if (!draft.done && Math.hypot(a.x - x, a.y - y) > 6) setDraft({ ...draft, done: true })
       return
     }
     if (draft.mode === "drag") {
@@ -636,6 +657,9 @@ export function LiveChart({
               )}
               {draft?.mode === "path" && draft.points.length >= 2 && (
                 <DrawingShape d={{ id: "draft", kind: "path", points: draft.points }} scale={scale} project={project} selected={false} digits={digits} pip={pip} t={t} />
+              )}
+              {draft?.mode === "measure" && (
+                <MeasureShape a={draft.a} b={draft.b} scale={scale} project={project} m={measure(draft.a, draft.b, { pipSize: pip, step, times })} t={t} />
               )}
               {selectedDrawing &&
                 Object.entries(handlesOf(selectedDrawing)).map(([name, h]) => (
@@ -920,4 +944,71 @@ function DrawingShape({
       )
     }
   }
+}
+
+const signed = (v: number, decimals: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(decimals)}`
+
+/** "2d 4h", "3h 15m", "45m": the two largest units, through the catalogue. */
+function durationLabel(seconds: number, t: ReturnType<typeof useTranslations>) {
+  const total = Math.round(seconds / 60)
+  const days = Math.floor(total / 1440)
+  const hours = Math.floor((total % 1440) / 60)
+  const minutes = total % 60
+  const parts = days
+    ? [t("measure.days", { n: days }), hours ? t("measure.hours", { n: hours }) : null]
+    : hours
+      ? [t("measure.hours", { n: hours }), minutes ? t("measure.minutes", { n: minutes }) : null]
+      : [t("measure.minutes", { n: minutes })]
+  return parts.filter(Boolean).join(" ")
+}
+
+/** The measure tool: a box from a to b in the direction's colour, and its numbers beside b. */
+function MeasureShape({
+  a,
+  b,
+  scale,
+  project,
+  m,
+  t,
+}: {
+  a: Point
+  b: Point
+  scale: Scale
+  project: (p: Point) => { x: number; y: number }
+  m: ReturnType<typeof measure>
+  t: ReturnType<typeof useTranslations>
+}) {
+  const pa = project(a)
+  const pb = project(b)
+  // A price move: green up, red down (market direction, never the brand colour).
+  const color = m.up ? "var(--success)" : "var(--danger)"
+  const label = t("measure.readout", {
+    pips: signed(m.pips, 1),
+    candles: m.candles,
+    time: durationLabel(m.seconds, t),
+    percent: signed(m.percent, 2),
+  })
+  // JetBrains Mono at 11px is about 6.7px a character; the box is kept inside the plot.
+  const w = label.length * 6.7 + 16
+  const h = 22
+  const x = Math.min(Math.max(pb.x + 8, 4), scale.plotW - w - 4)
+  const y = Math.min(Math.max(m.up ? pb.y - h - 8 : pb.y + 8, 4), scale.plotH - h - 4)
+  return (
+    <g pointerEvents="none">
+      <rect
+        x={Math.min(pa.x, pb.x)}
+        y={Math.min(pa.y, pb.y)}
+        width={Math.abs(pb.x - pa.x)}
+        height={Math.abs(pb.y - pa.y)}
+        fill={`color-mix(in srgb, ${color} 14%, transparent)`}
+        stroke={color}
+        strokeWidth={1}
+      />
+      <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke={color} strokeWidth={1.5} strokeDasharray="4 3" />
+      <rect x={x} y={y} width={w} height={h} rx={6} fill="var(--inset)" stroke={color} />
+      <text x={x + 8} y={y + 15} fontSize={11} fill={color} fontFamily="var(--font-mono)">
+        {label}
+      </text>
+    </g>
+  )
 }

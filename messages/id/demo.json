@@ -566,7 +566,8 @@
         "trendline": "Trendline",
         "rectangle": "Rectangle",
         "hline": "Garis horizontal",
-        "path": "Path (klik dua kali untuk selesai)"
+        "path": "Path (klik dua kali untuk selesai)",
+        "measure": "Ukur (M): seret, atau ketuk dua kali"
       },
       "toolsNote": "Gambar hanya alat bantu analisismu: tidak dinilai dan tidak memberi saran. Tersimpan per akun, per pair.",
       "indicators": "Indikator",
@@ -612,7 +613,13 @@
       "toLatest": "Ke harga terkini",
       "zoomHint": "Scroll atau cubit dua jari untuk zoom. Geser chart (mode Pilih) ke kiri untuk melihat candle yang sudah berlalu; candle sebelumnya dimuat otomatis.",
       "olderLoading": "Memuat candle sebelumnya…",
-      "olderEnd": "Awal riwayat chart"
+      "olderEnd": "Awal riwayat chart",
+      "measure": {
+        "readout": "{pips} pip · {candles} candle · {time} · {percent}%",
+        "days": "{n}h",
+        "hours": "{n}j",
+        "minutes": "{n}m"
+      }
     },
     "video": {
       "eyebrow": "Tutorial",
