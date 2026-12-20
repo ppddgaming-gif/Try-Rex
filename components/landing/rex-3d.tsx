@@ -11,9 +11,6 @@ type ModelViewerAttrs = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLEleme
   "camera-controls"?: string
   "disable-zoom"?: string
   "disable-pan"?: string
-  "auto-rotate"?: string
-  "auto-rotate-delay"?: string
-  "rotation-per-second"?: string
   "interaction-prompt"?: string
   "shadow-intensity"?: string
   "camera-orbit"?: string
@@ -31,38 +28,64 @@ declare module "react" {
 /** Where the hero shows its big Rex (Tailwind's xl). Smaller screens never download the model or three.js. */
 const WIDE = "(min-width: 1280px)"
 
+/** Facing the visitor, a little to his left, as in the picture he fades in from. */
+const FRONT = "-22deg 82deg auto"
+/** After a drag he turns back to face the visitor this long after release. */
+const RETURN_MS = 1800
+
 const reducedMotion = () =>
   document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
  * Rex in 3D for the landing hero: the flat illustration shows first, and the
- * model fades in over it once it has loaded. Drag turns him; zoom and pan are
- * off so the page still scrolls. No auto-spin when motion is reduced.
+ * model fades in over it once it has loaded. He faces the visitor (no spin:
+ * half of every turn would show his back); drag turns him, and he turns back
+ * shortly after release. Zoom and pan are off so the page still scrolls.
  */
 export function Rex3D({ size }: { size: number }) {
   const t = useTranslations("landing.hero")
-  const [viewer, setViewer] = useState<{ still: boolean } | null>(null)
+  const [viewer, setViewer] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     if (!window.matchMedia(WIDE).matches) return
     let live = true
     import("@google/model-viewer").then(() => {
-      if (live) setViewer({ still: reducedMotion() })
+      if (live) setViewer(true)
     })
     return () => {
       live = false
     }
   }, [])
 
-  // model-viewer fires a plain DOM "load" event, which React doesn't map, so listen directly.
+  // model-viewer's events are plain DOM events, which React doesn't map, so listen directly.
   const onElement = (el: HTMLElement | null) => {
     if (!el) return
+    const mv = el as HTMLElement & { loaded?: boolean; cameraOrbit: string; jumpCameraToGoal: () => void }
     const done = () => setLoaded(true)
     // Already loaded (a cached model can finish before this runs): show it now.
-    if ((el as HTMLElement & { loaded?: boolean }).loaded) done()
+    if (mv.loaded) done()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const hold = () => clearTimeout(timer)
+    const release = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        mv.cameraOrbit = FRONT
+        // model-viewer eases the camera there; with reduced motion, go straight.
+        if (reducedMotion()) mv.jumpCameraToGoal()
+      }, RETURN_MS)
+    }
     el.addEventListener("load", done)
-    return () => el.removeEventListener("load", done)
+    el.addEventListener("pointerdown", hold)
+    el.addEventListener("pointerup", release)
+    el.addEventListener("pointercancel", release)
+    return () => {
+      clearTimeout(timer)
+      el.removeEventListener("load", done)
+      el.removeEventListener("pointerdown", hold)
+      el.removeEventListener("pointerup", release)
+      el.removeEventListener("pointercancel", release)
+    }
   }
 
   return (
@@ -83,8 +106,7 @@ export function Rex3D({ size }: { size: number }) {
           disable-pan=""
           interaction-prompt="none"
           shadow-intensity="0.7"
-          camera-orbit="-22deg 82deg auto"
-          {...(viewer.still ? {} : { "auto-rotate": "", "auto-rotate-delay": "0", "rotation-per-second": "18deg" })}
+          camera-orbit={FRONT}
           className={["absolute inset-0 h-full w-full transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0"].join(" ")}
           style={{ "--poster-color": "transparent", touchAction: "pan-y" } as CSSProperties}
         />
