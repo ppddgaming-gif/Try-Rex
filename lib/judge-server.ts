@@ -8,8 +8,13 @@ export function judgeAccountFor(token: string) {
   return judgeEmailFor(process.env.JUDGE_LINKS, token)
 }
 
-/** Whether this player is a signed-in judge: every lock opens for them. */
+/**
+ * Whether this player is a signed-in judge: every lock opens for them. Needs both
+ * the mark the judge link puts on the account and the email still listed in
+ * JUDGE_LINKS, so an account someone else made with a judge's email never
+ * qualifies, and removing the variable ends it for everyone.
+ */
 export const isJudge = cache(async (userId: string) => {
   const user = await getCurrentUser()
-  return user?.id === userId && isJudgeEmail(process.env.JUDGE_LINKS, user.email)
+  return user?.id === userId && user.judgeMarked && isJudgeEmail(process.env.JUDGE_LINKS, user.email)
 })

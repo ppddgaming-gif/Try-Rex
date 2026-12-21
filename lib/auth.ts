@@ -30,6 +30,11 @@ export type CurrentUser = {
   consented: boolean
   /** Social logins connected to this account. */
   providers: OAuthProvider[]
+  /**
+   * Created by a judge link (lib/judge.ts). app_metadata can only be written
+   * with the service-role key, so a sign-up can't claim it.
+   */
+  judgeMarked: boolean
 }
 
 type ProfileRow = {
@@ -93,6 +98,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     toursSeen: level === 0 && profile ? parseSeen(profile.tours_seen) : null,
     consented: !profile || Boolean(profile.privacy_accepted_at),
     providers: (user.identities ?? []).map((i) => i.provider).filter(isProvider),
+    judgeMarked: user.app_metadata?.judge === true,
   }
 })
 

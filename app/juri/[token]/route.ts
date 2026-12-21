@@ -14,17 +14,20 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/juri/[token]
   const email = judgeAccountFor(token)
   if (!email) return new NextResponse(null, { status: 404 })
 
-  // The first visit creates the judge account: confirmed, with no password, so
-  // this link is the only way in. handle_new_user makes its profile as usual.
+  // The first visit creates the judge account: confirmed, with no password, and
+  // marked in app_metadata, which only the service-role key can write. Later
+  // visits fail here with "already registered", which is expected.
   const admin = createAdminClient()
-  const link = () => admin.auth.admin.generateLink({ type: "magiclink", email })
-  let result = await link()
-  if (result.error) {
-    await admin.auth.admin.createUser({ email, email_confirm: true })
-    result = await link()
-  }
+  await admin.auth.admin.createUser({ email, email_confirm: true, app_metadata: { judge: true } })
+
+  // Only an account this link made is signed into. If someone signed up with a
+  // judge's email first (with a password of their own), the mark is missing and
+  // the judge is not sent into an account a stranger can also open.
+  const result = await admin.auth.admin.generateLink({ type: "magiclink", email })
   const tokenHash = result.data?.properties?.hashed_token
-  if (result.error || !tokenHash) return NextResponse.redirect(new URL("/login", request.nextUrl.origin))
+  if (result.error || !tokenHash || result.data.user?.app_metadata?.judge !== true) {
+    return NextResponse.redirect(new URL("/login", request.nextUrl.origin))
+  }
 
   const supabase = await createClient()
   const { error: signInError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash })
