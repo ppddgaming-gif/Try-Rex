@@ -9,7 +9,8 @@ import { RexArt } from "@/components/rex-mascot"
 import { Skeleton } from "@/components/progress/skeleton"
 import type { Locale } from "@/lib/i18n/locale"
 import { EXAM, type ExamResult, type PublicQuestion } from "@/lib/learn/exam/engine"
-import { isUnlocked, recordExam, useLevelProgress } from "@/lib/learn/levels"
+import { recordExam, useLevelProgress } from "@/lib/learn/levels"
+import { useLevelOpen } from "@/components/learn/levels-open"
 import type { LevelId } from "@/lib/learn/types"
 
 type Paper = { token: string; questions: PublicQuestion[] }
@@ -23,6 +24,7 @@ export function ExamRunner({ level, hasNext }: { level: LevelId; hasNext: boolea
   const t = useTranslations("learn.exam")
   const locale = useLocale() as Locale
   const progress = useLevelProgress()
+  const isUnlocked = useLevelOpen()
   const [paper, setPaper] = useState<Paper | null>(null)
   const [answers, setAnswers] = useState<(number | null)[]>([])
   const [result, setResult] = useState<ExamResult | null>(null)

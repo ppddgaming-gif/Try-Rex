@@ -1,7 +1,8 @@
 import "server-only"
 import { cache } from "react"
-import { unlockFromAnswers, type Unlock } from "@/lib/demo/access"
+import { openUnlock, unlockFromAnswers, type Unlock } from "@/lib/demo/access"
 import { isTipId, type TipId } from "@/lib/demo/tips"
+import { isJudge } from "@/lib/judge-server"
 import { createClient } from "@/lib/supabase/server"
 
 // Reading Akun Latihan state for server components and route handlers.
@@ -46,7 +47,10 @@ export const countGameAnswers = cache(async (userId: string) => {
   return count ?? 0
 })
 
-export const getUnlock = cache(async (userId: string) => unlockFromAnswers(await countGameAnswers(userId)))
+// A judge skips the Trading Game sessions (lib/judge.ts).
+export const getUnlock = cache(async (userId: string) =>
+  (await isJudge(userId)) ? openUnlock() : unlockFromAnswers(await countGameAnswers(userId)),
+)
 
 const toAccount = (r: Record<string, unknown>): DemoAccount => ({
   id: String(r.id),
@@ -83,7 +87,8 @@ export const loadDemoState = cache(async (userId: string): Promise<DemoState> =>
 
   return {
     unlock,
-    introLessonPassed: Boolean(profile.data?.intro_lesson_passed_at),
+    // A judge skips the intro lesson too.
+    introLessonPassed: Boolean(profile.data?.intro_lesson_passed_at) || (await isJudge(userId)),
     account: accounts.find((a) => a.status === "active") ?? null,
     accounts,
     accountCount: accounts.length,

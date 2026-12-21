@@ -5,12 +5,14 @@ import { CircleCheck, Lock, PenLine } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { RexArt } from "@/components/rex-mascot"
 import { Skeleton } from "@/components/progress/skeleton"
-import { isUnlocked, useLevelProgress } from "@/lib/learn/levels"
+import { useLevelProgress } from "@/lib/learn/levels"
+import { useLevelOpen } from "@/components/learn/levels-open"
 import type { LevelId } from "@/lib/learn/types"
 
 /** A level's lessons, or a lock card until the previous level's exam is passed (on this device). */
 export function LevelGate({ level, children }: { level: LevelId; children: React.ReactNode }) {
   const progress = useLevelProgress()
+  const isUnlocked = useLevelOpen()
   const t = useTranslations("learn.gate")
   if (!progress) return <Skeleton className="h-64 w-full rounded-2xl" />
   if (isUnlocked(progress, level)) return <>{children}</>
@@ -32,6 +34,7 @@ export function LevelGate({ level, children }: { level: LevelId; children: React
 /** A level's state on the hub: locked, open with its exam, or passed with the best score. */
 export function LevelStatus({ level, questions }: { level: LevelId; questions: number }) {
   const progress = useLevelProgress()
+  const isUnlocked = useLevelOpen()
   const t = useTranslations("learn.gate")
   if (!progress) return <Skeleton className="h-11 w-44 rounded-xl" />
   const open = isUnlocked(progress, level)
@@ -61,6 +64,7 @@ export function LevelStatus({ level, questions }: { level: LevelId; questions: n
 /** Whether a level is open, for small badges on lesson cards. */
 export function LockBadge({ level }: { level: LevelId }) {
   const progress = useLevelProgress()
+  const isUnlocked = useLevelOpen()
   if (!progress || isUnlocked(progress, level)) return null
   return <Lock className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
 }

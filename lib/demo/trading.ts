@@ -10,6 +10,7 @@ import { buildView, type DemoEvent, type DemoView } from "@/lib/demo/view"
 import { msg, type Msg } from "@/lib/i18n/translator"
 import type { ReasonId } from "@/lib/reasons"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { isJudge } from "@/lib/judge-server"
 import { createClient } from "@/lib/supabase/server"
 
 // Akun Latihan's trading state, server side. Reads go through the player's
@@ -176,7 +177,7 @@ export async function loadTrading(userId: string): Promise<Loaded | null> {
     .reverse()
 
   return {
-    lessonPassed: Boolean(profile.data?.intro_lesson_passed_at),
+    lessonPassed: Boolean(profile.data?.intro_lesson_passed_at) || (await isJudge(userId)),
     state: {
       account,
       stage: (num(profile.data?.stage ?? 1) || 1) as StageNumber,
