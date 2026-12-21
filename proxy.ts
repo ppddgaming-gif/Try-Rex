@@ -11,6 +11,9 @@ export async function proxy(request: NextRequest) {
     nonce,
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
     dev: process.env.NODE_ENV === "development",
+    // Behind Vercel's proxy the forwarded header carries the visitor's protocol.
+    // Either one saying https keeps the upgrade, so only a plain-http server drops it.
+    https: request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https",
   })
 
   // updateSession forwards these request headers to the render. Next reads the
