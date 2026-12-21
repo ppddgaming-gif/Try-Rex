@@ -2,6 +2,7 @@ import "server-only"
 import { NextResponse, type NextRequest } from "next/server"
 import { openAccount } from "@/lib/demo/accounts"
 import { demoAttempts } from "@/lib/demo-seed"
+import { ONBOARDING_VERSION, type OnboardingRecord } from "@/lib/onboarding"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -52,6 +53,9 @@ export async function rebuildDemoAccount(email: string): Promise<string | null> 
     created_at: a.createdAt,
   }))
   await admin.from("practice_attempts").insert(rows)
+  // The /start quiz as if "Lewati" was chosen: the standard plan, no made-up answers.
+  const onboarding: OnboardingRecord = { version: ONBOARDING_VERSION, answers: {}, skipped: true, completedAt: new Date().toISOString() }
+  await admin.from("profiles").update({ onboarding }).eq("id", userId)
   await openAccount(userId)
 
   const link = await admin.auth.admin.generateLink({ type: "magiclink", email })
