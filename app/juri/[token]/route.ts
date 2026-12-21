@@ -14,8 +14,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/juri/[token]
   const email = judgeAccountFor(token)
   if (!email) return new NextResponse(null, { status: 404 })
 
-  // The first visit creates the judge account: confirmed, with no password, and
-  // marked in app_metadata, which only the service-role key can write. Later
+  // The first visit creates the judge account: confirmed, with no password anyone
+  // knows (Supabase stores a random one), and marked in app_metadata, which only the service-role key can write. Later
   // visits fail here with "already registered", which is expected.
   const admin = createAdminClient()
   await admin.auth.admin.createUser({ email, email_confirm: true, app_metadata: { judge: true } })
