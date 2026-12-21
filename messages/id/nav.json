@@ -27,5 +27,10 @@
     "signOut": "Keluar",
     "guestNote": "Progres tersimpan di perangkat ini. Masuk untuk menyimpannya ke akunmu.",
     "signUp": "Daftar gratis"
+  },
+  "demoMode": {
+    "label": "Mode demo",
+    "body": "Semua data di sini contoh, dan dibuat ulang setiap kali demo dimulai.",
+    "restart": "Mulai ulang demo"
   }
 }

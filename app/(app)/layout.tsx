@@ -1,4 +1,5 @@
 import { AppNavMobile } from "@/components/app-nav-mobile"
+import { DemoBanner } from "@/components/demo-banner"
 import { PageTransition } from "@/components/page-transition"
 import type { ProfileSummary } from "@/components/profile-card"
 import { LevelUpToast } from "@/components/progress/level-up-toast"
@@ -56,6 +57,7 @@ export default async function AppLayout({
         <Sidebar profile={profile} locks={locks} />
         <main className="app-main flex-1 min-w-0">
           <AppNavMobile profile={profile} locks={locks} />
+          {user?.demoMarked && <DemoBanner />}
           <PageTransition>
             <LevelsOpenProvider open={judge}>{children}</LevelsOpenProvider>
           </PageTransition>

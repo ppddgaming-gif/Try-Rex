@@ -35,6 +35,8 @@ export type CurrentUser = {
    * with the service-role key, so a sign-up can't claim it.
    */
   judgeMarked: boolean
+  /** The shared demo account (lib/demo-account.ts), rebuilt with sample data each time its link opens. */
+  demoMarked: boolean
 }
 
 type ProfileRow = {
@@ -99,6 +101,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     consented: !profile || Boolean(profile.privacy_accepted_at),
     providers: (user.identities ?? []).map((i) => i.provider).filter(isProvider),
     judgeMarked: user.app_metadata?.judge === true,
+    demoMarked: user.app_metadata?.demo === true,
   }
 })
 

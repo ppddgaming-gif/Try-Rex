@@ -27,5 +27,10 @@
     "signOut": "Sign out",
     "guestNote": "Your progress is saved on this device. Sign in to keep it in your account.",
     "signUp": "Sign up free"
+  },
+  "demoMode": {
+    "label": "Demo mode",
+    "body": "Everything here is sample data, rebuilt every time the demo starts.",
+    "restart": "Restart demo"
   }
 }
