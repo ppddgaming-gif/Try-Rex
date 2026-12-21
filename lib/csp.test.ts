@@ -13,8 +13,8 @@ function parse(policy: string) {
   )
 }
 
-const prod = parse(buildCsp({ nonce: "N0NCE", supabaseUrl: SUPABASE, dev: false }))
-const dev = parse(buildCsp({ nonce: "N0NCE", supabaseUrl: SUPABASE, dev: true }))
+const prod = parse(buildCsp({ nonce: "N0NCE", supabaseUrl: SUPABASE, dev: false, https: true }))
+const dev = parse(buildCsp({ nonce: "N0NCE", supabaseUrl: SUPABASE, dev: true, https: false }))
 
 describe("buildCsp", () => {
   it.each([
@@ -51,13 +51,21 @@ describe("buildCsp", () => {
     expect(dev["frame-ancestors"]).toEqual(["'none'"])
   })
 
+  // An offline demo runs the production build on http://localhost. Upgrading there
+  // would send the app's own redirects to https://localhost, where nothing answers.
+  it("upgrades to https only when the page came over https", () => {
+    const laptop = parse(buildCsp({ nonce: "N", supabaseUrl: SUPABASE, dev: false, https: false }))
+    expect(laptop["upgrade-insecure-requests"]).toBeUndefined()
+    expect(laptop["script-src"]).toEqual(prod["script-src"].map((v: string) => v.replace("N0NCE", "N")))
+  })
+
   it("reduces the Supabase URL to its origin", () => {
-    const policy = parse(buildCsp({ nonce: "N", supabaseUrl: `${SUPABASE}/rest/v1/`, dev: false }))
+    const policy = parse(buildCsp({ nonce: "N", supabaseUrl: `${SUPABASE}/rest/v1/`, dev: false, https: true }))
     expect(policy["connect-src"]).toEqual(["'self'", SUPABASE])
   })
 
   it.each([[undefined], [""], ["not a url"]])("leaves Supabase out when the URL is %j", (supabaseUrl) => {
-    const policy = parse(buildCsp({ nonce: "N", supabaseUrl, dev: false }))
+    const policy = parse(buildCsp({ nonce: "N", supabaseUrl, dev: false, https: true }))
     expect(policy["connect-src"]).toEqual(["'self'"])
     expect(policy["form-action"]).toEqual(["'self'", "https://accounts.google.com", "https://github.com"])
   })

@@ -19,10 +19,13 @@ export function buildCsp({
   nonce,
   supabaseUrl,
   dev,
+  https,
 }: {
   nonce: string
   supabaseUrl: string | undefined
   dev: boolean
+  /** Whether the page itself arrived over HTTPS. */
+  https: boolean
 }) {
   const supabase = originOf(supabaseUrl)
 
@@ -50,8 +53,10 @@ export function buildCsp({
     ["object-src", "'none'"],
     ["base-uri", "'self'"],
     ["frame-ancestors", "'none'"],
-    // Safari would also upgrade http://localhost, which breaks next dev.
-    ...(dev ? [] : [["upgrade-insecure-requests"]]),
+    // Only when the page came over HTTPS. Over plain http (next dev, or a production
+    // build run on a laptop for an offline demo) browsers would upgrade the app's own
+    // redirects to https://localhost, where nothing answers.
+    ...(https ? [["upgrade-insecure-requests"]] : []),
   ]
 
   return directives.map((directive) => directive.join(" ")).join("; ")
