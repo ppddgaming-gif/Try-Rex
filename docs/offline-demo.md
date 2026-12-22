@@ -22,7 +22,12 @@ sh offline/start.sh
 
 It starts OrbStack, the local database and the app, then opens the Demo account in
 the browser. Turn Wi-Fi off whenever you like. To reset between judges, press
-"Mulai ulang demo" in the banner, or run the script's link again. Ctrl+C stops the app.
+"Mulai ulang demo" in the banner, or run the script's link again. Ctrl+C stops the app
+and the local database.
+
+Everything listens on 127.0.0.1 only, so nobody on the venue Wi-Fi can reach the app
+or the database (the local stack uses Supabase's public development keys). The script
+checks this and refuses to start the app otherwise.
 
 Works offline: everything, including the dashboard, Akun Demo (all nine pairs, every
 timeframe, orders and drawings), Jurnal, Kalkulator, all Belajar levels and exams,
@@ -38,7 +43,8 @@ out any other browser using it.
 2. `offline/supabase/migrations` is `docs/schema.sql` plus every file in
    `supabase/migrations`. If a migration is added, copy it in and run
    `supabase db reset --workdir offline`.
-3. `supabase start --workdir offline` (first run downloads about 2 to 3 GB).
+3. `sh offline/start.sh` once (first run downloads about 2 to 3 GB). Always start the
+   database through the script: it creates the 127.0.0.1-only Docker network.
 4. `.env.local` here points at `http://127.0.0.1:54321` with the keys from
    `supabase status --workdir offline -o env`, plus `DEMO_LINK=<token>:demo@try-rex.com`
    and `LIVE_DATA_DIR=<this folder>/offline/live-data`.
