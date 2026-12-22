@@ -25,20 +25,30 @@ printf "Waiting for Docker"
 until docker info >/dev/null 2>&1; do printf "."; sleep 2; done
 echo
 
-docker network inspect "$NETWORK" >/dev/null 2>&1 ||
+# From here on, any exit (Ctrl+C, an error, a failed check) stops the app and
+# the database, so nothing is left running in a state we didn't check.
+app=""
+trap '[ -n "$app" ] && kill $app 2>/dev/null; supabase stop --workdir offline >/dev/null 2>&1' INT TERM EXIT
+
+# The network must bind published ports to 127.0.0.1; recreate it if not.
+binding=$(docker network inspect -f '{{index .Options "com.docker.network.bridge.host_binding_ipv4"}}' "$NETWORK" 2>/dev/null || true)
+if [ "$binding" != "127.0.0.1" ]; then
+  supabase stop --workdir offline >/dev/null 2>&1 || true
+  docker network rm "$NETWORK" >/dev/null 2>&1 || true
   docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$NETWORK" >/dev/null
+fi
 supabase start --workdir offline --network-id "$NETWORK" -x "$SERVICES_OFF"
 
-if docker ps --format '{{.Ports}}' --filter name=_offline | grep -qE '0\.0\.0\.0:|\[::\]:'; then
-  echo "The local database is reachable from other devices. Run: supabase stop --workdir offline"
-  echo "then start this script again."
+# Fail closed: a docker error aborts (set -e), and a public port stops everything.
+ports=$(docker ps --filter name=_offline --format '{{.Ports}}')
+if [ -z "$ports" ] || printf '%s\n' "$ports" | grep -qE '0\.0\.0\.0:|\[::\]:'; then
+  echo "The local database is not bound to this Mac only. Stopped it; start this script again."
   exit 1
 fi
 
 token=$(grep '^DEMO_LINK=' .env.local | cut -d= -f2 | cut -d: -f1)
 npm start -- -H 127.0.0.1 &
 app=$!
-trap 'kill $app 2>/dev/null; supabase stop --workdir offline >/dev/null 2>&1' INT TERM EXIT
 
 printf "Waiting for the app"
 until curl -s -o /dev/null "$APP/"; do printf "."; sleep 1; done
