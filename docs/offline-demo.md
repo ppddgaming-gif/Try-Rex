@@ -4,7 +4,49 @@ Try-Rex runs from a laptop with no internet for everything a guest can do. Use i
 when the venue Wi-Fi is missing or unreliable. The parts that need an account are
 shown from a screen recording made beforehand.
 
-## What works offline
+There is also a **fully offline version with an account** (below): a copy of the
+database runs on the laptop, so the dashboard and Akun Demo work too.
+
+## Fully offline with an account
+
+A local Supabase runs in OrbStack (Docker) with the same schema and migrations, and
+the app in this folder is built against it. The demo link signs in as "Demo" with
+sample progress and every lock open, and rebuilds the account each time it is opened.
+Nothing touches the real project or try-rex.com.
+
+**On the day:** in Terminal, from this folder,
+
+```bash
+sh offline/start.sh
+```
+
+It starts OrbStack, the local database and the app, then opens the Demo account in
+the browser. Turn Wi-Fi off whenever you like. To reset between judges, press
+"Mulai ulang demo" in the banner, or run the script's link again. Ctrl+C stops the app.
+
+Works offline: everything, including the dashboard, Akun Demo (all nine pairs, every
+timeframe, orders and drawings), Jurnal, Kalkulator, all Belajar levels and exams,
+Asesmen and Settings. Not offline: Tanya Rex and AI Evaluation (the model runs on
+Groq), and Google/GitHub sign-in. Show those from the recording.
+
+Only one browser at a time: opening the demo link rebuilds the account, which signs
+out any other browser using it.
+
+**Setting it up again** (online, once; already done on this Mac):
+
+1. `brew install supabase/tap/supabase`, open OrbStack.
+2. `offline/supabase/migrations` is `docs/schema.sql` plus every file in
+   `supabase/migrations`. If a migration is added, copy it in and run
+   `supabase db reset --workdir offline`.
+3. `supabase start --workdir offline` (first run downloads about 2 to 3 GB).
+4. `.env.local` here points at `http://127.0.0.1:54321` with the keys from
+   `supabase status --workdir offline -o env`, plus `DEMO_LINK=<token>:demo@try-rex.com`
+   and `LIVE_DATA_DIR=<this folder>/offline/live-data`.
+5. The market data: run `scripts/download-live-data.mjs` with the real project's URL
+   and service-role key typed at a hidden prompt (never pasted on a command line).
+6. `npm run build`.
+
+## What works offline (guest mode)
 
 | Works with no internet | Needs internet (show the recording) |
 |---|---|

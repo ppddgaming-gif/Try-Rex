@@ -9,3 +9,6 @@ live-data-out/
 # Local-only: oh-my-claudecode tool state and the live-chart test harness
 .omc/
 app/zz-harness/
+
+# Offline demo: local market data and Supabase CLI state
+/offline/live-data/
