@@ -651,6 +651,15 @@
         "rr": "What does reward:risk mean for this trade?"
       },
       "disclaimer": "Answers are written by AI and can be wrong. They never change your score or XP, and they aren't investment advice."
+    },
+    "dataNote": {
+      "title": "Real historical market prices, {from}–{to}.",
+      "more": "Where does the data come from?",
+      "candles": "Every closed candle comes from recorded forex prices: {pairs} pairs, exported from trading platforms in 15-minute steps.",
+      "checked": "The M30, H1 and H4 candles are built from those 15-minute candles, and the results were checked against the original data.",
+      "forming": "The price moving inside the candle in progress is an animation. Its open, high, low and close are real, but the order of moves between them is simulated.",
+      "spread": "The spread is a fixed estimate for each pair, not a recorded one.",
+      "period": "These aren't today's prices. The period is kept secret so you practise reading the chart, not remembering events."
     }
   }
 }
