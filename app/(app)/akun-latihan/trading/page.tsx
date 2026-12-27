@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
+import { DataNote } from "@/components/akun-latihan/data-note"
 import { DemoTabs } from "@/components/akun-latihan/demo-tabs"
 import { NotReadyCard } from "@/components/akun-latihan/not-ready"
 import { TradingDesk } from "@/components/akun-latihan/trading-desk"
@@ -55,6 +56,7 @@ export default async function TradingPage() {
   return (
     <div className="flex flex-col gap-5">
       <DemoTabs />
+      <DataNote />
       <TradingDesk
         view={view}
         initial={{ pair: desk.pair, timeframe: desk.timeframe, chart: desk.chart, drawings: desk.drawings ?? [], quote }}

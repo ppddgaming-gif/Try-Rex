@@ -651,6 +651,15 @@
         "rr": "Apa maksud reward:risk di trade ini?"
       },
       "disclaimer": "Jawaban dibuat AI dan bisa keliru. Tidak memengaruhi skor atau XP, dan bukan saran investasi."
+    },
+    "dataNote": {
+      "title": "Harga pasar historis asli, {from}–{to}.",
+      "more": "Dari mana datanya?",
+      "candles": "Setiap candle yang sudah tertutup berasal dari rekaman harga forex sungguhan: {pairs} pair, diekspor dari platform trading per 15 menit.",
+      "checked": "Candle M30, H1, dan H4 disusun dari candle 15 menit itu, dan hasilnya sudah dicocokkan dengan data aslinya.",
+      "forming": "Gerakan harga di dalam candle yang sedang berjalan adalah animasi. Harga open, high, low, dan close-nya asli, tetapi urutan gerak di antaranya disimulasikan.",
+      "spread": "Spread memakai perkiraan tetap per pair, bukan spread yang terekam.",
+      "period": "Ini bukan harga hari ini. Periodenya dirahasiakan supaya kamu berlatih membaca chart, bukan mengingat kejadian."
     }
   }
 }
