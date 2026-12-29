@@ -143,6 +143,23 @@ describe("drawings", () => {
   })
 
   it.each([
+    { name: "green", color: "green", want: "green" },
+    { name: "red", color: "red", want: "red" },
+    { name: "blue", color: "blue", want: "blue" },
+    { name: "amber, the default, stored as no colour", color: "amber", want: undefined },
+    { name: "an unknown colour", color: "#ff0000", want: undefined },
+    { name: "no colour", color: undefined, want: undefined },
+  ])("rectangles and retracements keep a chosen colour: $name", ({ color, want }) => {
+    for (const kind of ["rectangle", "fib"]) {
+      const d = parseDrawing({ id: "c1", kind, a, b, color })
+      expect(d).not.toBeNull()
+      expect(d && "color" in d ? d.color : undefined).toBe(want)
+    }
+    // Other kinds never carry one.
+    expect(parseDrawing({ id: "c2", kind: "trendline", a, b, color: "red" })).toEqual({ id: "c2", kind: "trendline", a, b })
+  })
+
+  it.each([
     { name: "a rise", a: 1.1, b: 1.2, want: [1.2, 1.1764, 1.1618, 1.15, 1.1382, 1.1214, 1.1] },
     { name: "a fall", a: 1.2, b: 1.1, want: [1.1, 1.1236, 1.1382, 1.15, 1.1618, 1.1786, 1.2] },
     { name: "a JPY-scale fall", a: 150, b: 140, want: [140, 142.36, 143.82, 145, 146.18, 147.86, 150] },

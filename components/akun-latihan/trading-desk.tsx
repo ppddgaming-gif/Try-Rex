@@ -9,10 +9,13 @@ import {
   ArrowRight,
   ArrowUpFromLine,
   ChartNoAxesGantt,
+  ChevronDown,
   Clock,
   Eraser,
   GraduationCap,
   LoaderCircle,
+  Maximize2,
+  Minimize2,
   Minus,
   MousePointer2,
   Ruler,
@@ -24,7 +27,7 @@ import {
 } from "lucide-react"
 import { AccountPanel, StageCard } from "@/components/akun-latihan/account-panel"
 import { FirstTradeGuide, type GuideProgress } from "@/components/akun-latihan/first-trade-guide"
-import { INDICATOR_STYLE, LiveChart, type ChartCandle, type ChartLevel, type Tool } from "@/components/akun-latihan/live-chart"
+import { DRAW_COLOR_VAR, INDICATOR_STYLE, LiveChart, takesColor, type ChartCandle, type ChartLevel, type Tool } from "@/components/akun-latihan/live-chart"
 import { OpenTrades } from "@/components/akun-latihan/open-trades"
 import { OrderPanel, quoteFor, sideStyle, type Draft, type Market } from "@/components/akun-latihan/order-panel"
 import { usePostJson } from "@/components/akun-latihan/post-json"
@@ -40,7 +43,7 @@ import type { Side } from "@/lib/demo/money"
 import type { ReviewAnswer } from "@/lib/demo/state"
 import type { DemoView } from "@/lib/demo/view"
 import { CHART, DRAWINGS, LIVE, LIVE_PAIRS, TIMEFRAMES, type LivePair, type Timeframe } from "@/lib/live/config"
-import { shiftDrawing, type Drawing } from "@/lib/live/drawings"
+import { DRAW_COLORS, shiftDrawing, type DrawColor, type Drawing } from "@/lib/live/drawings"
 import { emptyPast, mergeChart, oldestTime, prependPast, rollPast, type Past } from "@/lib/live/history"
 import { INDICATORS, seriesOf, type ChartIndicators, type Series, type SeriesId } from "@/lib/live/indicators"
 import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
@@ -122,6 +125,11 @@ export function TradingDesk({
   const [selected, setSelected] = useState<string | null>(null)
   const [history, setHistory] = useState<Drawing[][]>([])
   const [confirmClear, setConfirmClear] = useState(false)
+  // The colour new rectangles and retracements get; a selected one shows its own.
+  const [drawColor, setDrawColor] = useState<DrawColor>("amber")
+  // Fullscreen: the desk covers the window (and the screen, where the browser allows it).
+  const [full, setFull] = useState(false)
+  const screenFull = useRef(false)
   const [side, setSide] = useState<Side | null>(null)
   const [order, setOrder] = useState<Draft>({ lot: initialView.stage.fixedLot ?? ACCOUNT.MIN_LOT, slPips: null, tpPips: null, reasons: [] })
   const [stageUp, setStageUp] = useState<number | null>(null)
@@ -144,6 +152,8 @@ export function TradingDesk({
   // On the market clock: real anchors drift an hour apart across a summer-time switch.
   const shift = chart ? toMarket(chart.anchor) - toMarket(base) : 0
   const shown = useMemo(() => (shift ? desk.drawings.map((d) => shiftDrawing(d, -shift)) : desk.drawings), [desk.drawings, shift])
+  const selectedDrawing = shown.find((d) => d.id === selected) ?? null
+  const activeColor: DrawColor = selectedDrawing && takesColor(selectedDrawing.kind) ? (("color" in selectedDrawing && selectedDrawing.color) || "amber") : drawColor
   // Kept older candles, then the poll's window and the forming candle, with their indicators.
   const merged = useMemo(() => (chart ? mergeChart(desk.past, chart) : null), [chart, desk.past])
   const candles = useMemo(() => merged?.candles ?? [], [merged])
@@ -296,6 +306,64 @@ export function TradingDesk({
     schedule(next)
   }
 
+  /** The chosen colour for what comes next, and for the selected rectangle or retracement. */
+  function pickColor(c: DrawColor) {
+    setDrawColor(c)
+    const d = shown.find((x) => x.id === selected)
+    if (!d || !takesColor(d.kind)) return
+    const next = { ...d } as Extract<Drawing, { kind: "rectangle" | "fib" }>
+    // Amber is the default, stored as no colour.
+    if (c === "amber") delete next.color
+    else next.color = c
+    commit(shown.map((x) => (x.id === d.id ? next : x)))
+  }
+
+  async function enterFull() {
+    setFull(true)
+    // Also the real full screen where the browser has it (not iPhone Safari); the overlay works either way.
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+        screenFull.current = true
+      }
+    } catch {
+      screenFull.current = false
+    }
+  }
+
+  function exitFull() {
+    setFull(false)
+    if (screenFull.current && document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    screenFull.current = false
+  }
+
+  // Leaving the browser's full screen (Escape, the system gesture) leaves the overlay too.
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement && screenFull.current) {
+        screenFull.current = false
+        setFull(false)
+      }
+    }
+    document.addEventListener("fullscreenchange", onChange)
+    return () => document.removeEventListener("fullscreenchange", onChange)
+  }, [])
+
+  // The page behind the overlay doesn't scroll; Escape closes the overlay when the browser has no full screen.
+  useEffect(() => {
+    if (!full) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !screenFull.current) setFull(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener("keydown", onKey)
+    }
+  }, [full])
+
   function undo() {
     const prev = history[history.length - 1]
     if (!prev) return
@@ -417,43 +485,38 @@ export function TradingDesk({
     <div className="flex flex-col gap-4">
       <TutorialVideo seen={videoSeen} />
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div
+        className={[
+          "flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start",
+          full ? "fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-background p-2 sm:p-3" : "",
+        ].join(" ")}
+      >
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label={t("chartLabel")} className="glass-card rounded-2xl p-3 sm:p-4">
-            {/* Pairs */}
-            <div role="radiogroup" aria-label={t("pairs")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2">
-              {LIVE_PAIRS.map((p) => {
-                const on = p === desk.pair
-                const has = available.includes(p)
-                const here = position?.pair === p
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    disabled={!has || loading}
-                    onClick={() => load(p, desk.timeframe)}
-                    title={!has ? t("noData") : here ? t("openOn", { n: 1 }) : undefined}
-                    className={[
-                      "relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 font-mono text-xs font-semibold transition-colors disabled:opacity-40",
-                      on ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground",
-                    ].join(" ")}
-                  >
-                    {p}
-                    {here && (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">
-                        <span className="sr-only">{t("openOn", { n: 1 })}</span>
-                        <span aria-hidden="true">1</span>
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Timeframe and tools */}
+            {/* Pair, timeframe and tools */}
             <div className="flex flex-wrap items-center gap-2">
+              {/* A native select: the phone's own picker, like the time zone setting. */}
+              <label className="sr-only" htmlFor="desk-pair">
+                {t("pairs")}
+              </label>
+              <div className="relative">
+                <select
+                  id="desk-pair"
+                  value={desk.pair}
+                  disabled={loading}
+                  onChange={(e) => load(e.target.value as LivePair, desk.timeframe)}
+                  className="min-h-11 appearance-none rounded-xl border border-primary bg-primary/15 py-2 pl-3 pr-9 font-mono text-sm font-semibold text-primary transition-colors disabled:opacity-60"
+                >
+                  {LIVE_PAIRS.map((p) => (
+                    <option key={p} value={p} disabled={!available.includes(p)}>
+                      {p}
+                      {position?.pair === p ? ` · ${t("openOn", { n: 1 })}` : ""}
+                      {!available.includes(p) ? ` · ${t("noDataShort")}` : ""}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+              </div>
               <div role="radiogroup" aria-label={t("timeframe")} className="flex gap-0.5 rounded-xl bg-inset p-0.5">
                 {TIMEFRAMES.map((tf) => (
                   <button
@@ -501,7 +564,38 @@ export function TradingDesk({
                 <button type="button" onClick={() => setConfirmClear(true)} disabled={desk.drawings.length === 0} aria-label={t("clear")} title={t("clear")} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-35">
                   <Eraser className="h-4 w-4" aria-hidden="true" />
                 </button>
+                <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
+                <button
+                  type="button"
+                  onClick={() => (full ? exitFull() : void enterFull())}
+                  aria-pressed={full}
+                  aria-label={t(full ? "exitFullscreen" : "fullscreen")}
+                  title={t(full ? "exitFullscreen" : "fullscreen")}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+                >
+                  {full ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+                </button>
               </div>
+
+              {/* Colours, for a rectangle or retracement being drawn or selected. */}
+              {(takesColor(tool) || (selectedDrawing && takesColor(selectedDrawing.kind))) && (
+                <div role="radiogroup" aria-label={t("color")} className="flex items-center gap-0.5 rounded-xl bg-inset p-0.5">
+                  {DRAW_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={activeColor === c}
+                      onClick={() => pickColor(c)}
+                      aria-label={t(`colors.${c}`)}
+                      title={t(`colors.${c}`)}
+                      className={["flex h-11 w-11 items-center justify-center rounded-lg transition-colors", activeColor === c ? "bg-muted ring-1 ring-inset ring-foreground/40" : "hover:bg-muted"].join(" ")}
+                    >
+                      <span aria-hidden="true" className="h-4 w-4 rounded-full" style={{ background: DRAW_COLOR_VAR[c] }} />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Indicators: their own group after the drawing tools. */}
               <div role="group" aria-label={t("indicators")} className="flex items-center gap-0.5 rounded-xl bg-inset p-0.5">
@@ -593,15 +687,21 @@ export function TradingDesk({
                   onSelect={setSelected}
                   onCommit={commit}
                   onToolDone={() => setTool("select")}
+                  drawColor={drawColor}
+                  tall={full}
                 />
               ) : (
                 <p className="flex h-[320px] items-center justify-center rounded-xl bg-inset text-sm text-muted-foreground">{t("noData")}</p>
               )}
             </div>
-            <p className="mt-2 text-[11px] text-faint">{t("zoomHint")}</p>
-            <p className="mt-1 text-[11px] text-faint">{t("liveNote")}</p>
-            <p className="mt-1 text-[11px] text-faint">{t("toolsNote")}</p>
-            {indicatorsOn.length > 0 && <p className="mt-1 text-[11px] text-faint">{t("indicatorsNote")}</p>}
+            {!full && (
+              <>
+                <p className="mt-2 text-[11px] text-faint">{t("zoomHint")}</p>
+                <p className="mt-1 text-[11px] text-faint">{t("liveNote")}</p>
+                <p className="mt-1 text-[11px] text-faint">{t("toolsNote")}</p>
+                {indicatorsOn.length > 0 && <p className="mt-1 text-[11px] text-faint">{t("indicatorsNote")}</p>}
+              </>
+            )}
           </section>
 
           {notice && (

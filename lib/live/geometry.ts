@@ -71,11 +71,11 @@ export type ChartView = { span: number; offset: number | null }
 export type ViewLimits = { min: number; max: number; right: number }
 
 /**
- * Empty slots kept right of the latest candle: about a tenth of the window
+ * Empty slots kept right of the latest candle: about a sixth of the window
  * (room to draw into the future), never more than `max` nor fewer than 2, so
  * a close zoom isn't half empty.
  */
-export const rightSlots = (span: number, max: number) => Math.min(max, Math.max(2, Math.round(span / 10)))
+export const rightSlots = (span: number, max: number) => Math.min(max, Math.max(2, Math.round(span / 6)))
 
 /** The left-edge index when the view follows the latest candle: the last candle plus the empty slots end the plot. */
 export const pinnedOffset = (candles: number, span: number, max: number) => Math.max(0, candles + rightSlots(span, max) - span)
@@ -83,16 +83,18 @@ export const pinnedOffset = (candles: number, span: number, max: number) => Math
 /**
  * The window as it can actually be shown: span within [min, max] and no
  * wider than the data plus the empty slots, offset between the first candle
- * and the pinned position. Reaching the pinned position follows the latest
- * candle again.
+ * and the point where the latest candle sits mid-window (dragging the chart
+ * left leaves up to half of it empty, room to draw ahead). Exactly the pinned
+ * position follows the latest candle.
  */
 export function clampView(view: ChartView, candles: number, limits: ViewLimits): { span: number; offset: number; pinned: boolean } {
   const most = Math.max(limits.min, Math.min(limits.max, candles + limits.right))
   const span = Math.min(most, Math.max(limits.min, view.span))
   const pinnedAt = pinnedOffset(candles, span, limits.right)
   if (view.offset === null) return { span, offset: pinnedAt, pinned: true }
-  const offset = Math.min(pinnedAt, Math.max(0, view.offset))
-  return { span, offset, pinned: offset >= pinnedAt - 1e-6 }
+  const furthest = Math.max(pinnedAt, candles - span / 2)
+  const offset = Math.min(furthest, Math.max(0, view.offset))
+  return { span, offset, pinned: Math.abs(offset - pinnedAt) < 1e-6 }
 }
 
 /**

@@ -8,11 +8,20 @@ import { DRAWINGS } from "@/lib/live/config"
 
 export type Point = { t: number; p: number }
 
+/**
+ * The colours a rectangle or a retracement can take: amber (the default) and
+ * the player's own green, red and blue-grey, for marking zones the way they
+ * read them. The player picks them; the app never colours a drawing itself.
+ */
+export const DRAW_COLORS = ["amber", "green", "red", "blue"] as const
+export type DrawColor = (typeof DRAW_COLORS)[number]
+const isDrawColor = (v: unknown): v is DrawColor => typeof v === "string" && (DRAW_COLORS as readonly string[]).includes(v)
+
 export type Drawing =
   | { id: string; kind: "trendline"; a: Point; b: Point }
-  | { id: string; kind: "rectangle"; a: Point; b: Point }
+  | { id: string; kind: "rectangle"; a: Point; b: Point; color?: DrawColor }
   /** Fibonacci retracement from the swing's start `a` to its end `b`: level 0 at `b`, level 1 at `a`. */
-  | { id: string; kind: "fib"; a: Point; b: Point }
+  | { id: string; kind: "fib"; a: Point; b: Point; color?: DrawColor }
   | { id: string; kind: "hline"; p: number }
   | { id: string; kind: "path"; points: Point[] }
   /** Entry at `a` (time, price) running to `b.t`; SL and TP are prices. */
@@ -42,12 +51,18 @@ export function parseDrawing(v: unknown): Drawing | null {
   if (typeof d.id !== "string" || !ID.test(d.id)) return null
   const id = d.id
   switch (d.kind) {
-    case "trendline":
+    case "trendline": {
+      const a = point(d.a)
+      const b = point(d.b)
+      return a && b ? { id, kind: d.kind, a, b } : null
+    }
     case "rectangle":
     case "fib": {
       const a = point(d.a)
       const b = point(d.b)
-      return a && b ? { id, kind: d.kind, a, b } : null
+      if (!a || !b) return null
+      // An unknown colour is dropped, not the drawing.
+      return isDrawColor(d.color) && d.color !== "amber" ? { id, kind: d.kind, a, b, color: d.color } : { id, kind: d.kind, a, b }
     }
     case "hline":
       return num(d.p) && d.p > 0 ? { id, kind: "hline", p: d.p } : null
