@@ -90,7 +90,7 @@ describe("the browser across a switch", () => {
 
   it("keeps the candles of a poll before the switch when the next poll comes after it", () => {
     const bar = (t: number, c: number) => ({ t, o: c, h: c + 1, l: c - 1, c })
-    const series = (n: number) => ({ ema20: Array(n).fill(null), ema50: Array(n).fill(null), rsi14: Array(n).fill(null) })
+    const series = (n: number) => ({ ema20: Array(n).fill(null), ema50: Array(n).fill(null), rsi14: Array(n).fill(null), macd: Array(n).fill(null), macdSignal: Array(n).fill(null) })
     // Friday's last three M15 candles (market 23:15, 23:30, 23:45), polled at Friday 22:00 UTC...
     const fridayClose = s("2027-03-26T23:15:00Z")
     const before = s("2027-03-26T22:00:00Z")

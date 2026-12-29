@@ -72,6 +72,8 @@ export const CHART = {
   HISTORY_TRIGGER: 20,
   /** Height of the RSI panel under the chart, in pixels. */
   RSI_HEIGHT: 120,
+  /** Height of the MACD panel under the chart, in pixels. */
+  MACD_HEIGHT: 120,
 } as const
 
 export const DRAWINGS = {

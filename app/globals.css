@@ -99,6 +99,9 @@
   --ind-ema20: #6cb8f0;
   --ind-ema50: #c58df0;
   --ind-rsi: #c58df0;
+  --ind-macd: #6cb8f0;
+  --ind-signal: #e0a3e6;
+  --ind-hist: #8b9bb0;
   /* Mid-tier scores and XP. The design paints these amber. */
   --warning: #f2a03d;
 
@@ -151,6 +154,9 @@
   --ind-ema20: #1f6fb2;
   --ind-ema50: #7a3db8;
   --ind-rsi: #7a3db8;
+  --ind-macd: #1f6fb2;
+  --ind-signal: #9c3f9e;
+  --ind-hist: #5b6b80;
   --warning: #c47508;
 
   --rex-shade: #a9620a;
