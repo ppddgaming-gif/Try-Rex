@@ -6,7 +6,7 @@ import { decodeChunk, monthsBetween, type LiveBar, type Manifest, type RawChunk 
 import { CHART, M15, MARKET, PAIR_CONFIG, TIMEFRAME_SECONDS, isLivePair, type LivePair, type Timeframe } from "@/lib/live/config"
 import { chartIndicators, type ChartIndicators } from "@/lib/live/indicators"
 import { chartAt, historyBefore, marketStatus } from "@/lib/live/market"
-import { toRelative, weekPosition } from "@/lib/live/time"
+import { toRelative } from "@/lib/live/time"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 // The only module that reads the candle data: M15 chunks, one per pair and
@@ -78,8 +78,6 @@ export type ChartSlice = {
   timeframe: Timeframe
   digits: number
   step: number
-  /** Where "now" falls in its week on the display clock (WIB), for day/hour labels. */
-  nowWeek: number
   /**
    * Real unix seconds of this "now". Relative times are relative to it; the
    * browser shifts its drawings by the difference between two anchors. It is
@@ -127,7 +125,6 @@ export async function chartSlice(now: number, real: number, pair: LivePair, time
     timeframe,
     digits,
     step,
-    nowWeek: weekPosition(real + MARKET.DISPLAY_UTC_OFFSET_HOURS * 3600),
     anchor: real,
     candles: closed.map(rel),
     forming: forming ? rel(forming) : null,

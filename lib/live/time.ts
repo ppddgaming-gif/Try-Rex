@@ -1,11 +1,12 @@
 import type { Locale } from "@/lib/i18n/locale"
 import { WEEK } from "@/lib/live/config"
 
-// Time on the trading screen. The browser never receives an absolute time:
-// every candle and drawing carries seconds relative to the account's "now"
-// (`rel`), plus `nowWeek`, where "now" falls in its week. That is enough to
-// print a weekday and an hour, and not enough to recover a date or a year
-// (the data's period must not leak). The server converts both ways. Pure.
+// Time on the charts. The browser never receives a data time: every candle
+// and drawing carries seconds relative to the account's "now" (`rel`). The
+// trading screen prints them in the player's zone from the chart's real
+// `anchor` (lib/timezone.ts); Asesmen, which has no real clock, prints UTC
+// weekday and hour from `nowWeek` (dayTimeLabel). Neither is enough to
+// recover a date or a year (the data's period must not leak). Pure.
 
 /** Seconds since Monday 00:00 of the same week (1970-01-01 was a Thursday). */
 export const weekPosition = (absolute: number) => (((absolute + 3 * 86_400) % WEEK) + WEEK) % WEEK
@@ -21,7 +22,7 @@ const DAYS: Record<Locale, readonly string[]> = {
   en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 }
 
-/** "Sel 14:00" / "Tue 14:00": weekday and time only, never a date. */
+/** "Sel 14:00" / "Tue 14:00" on the chart's own clock (Asesmen: UTC): weekday and time only, never a date. */
 export function dayTimeLabel(relative: number, nowWeek: number, locale: Locale) {
   const pos = (((nowWeek + relative) % WEEK) + WEEK) % WEEK
   const day = Math.floor(pos / 86_400)

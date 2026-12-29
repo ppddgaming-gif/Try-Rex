@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { Card } from "@/components/card"
 import { SessionsLockedCard } from "@/components/akun-latihan/locked-card"
@@ -12,6 +12,7 @@ import { monthLabel } from "@/lib/demo/evaluation"
 import { accountNumbers, loadEntries, quotaOf } from "@/lib/demo/evaluation-server"
 import { getAccess } from "@/lib/demo/server"
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
+import { dayMonthTime, isWibNow, zoneName } from "@/lib/timezone"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("evaluation"))("title") }
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * arrive with those entries already picked.
  */
 export default async function AiEvaluationPage({ searchParams }: { searchParams: Promise<{ trade?: string; month?: string }> }) {
-  const [t, locale, user] = await Promise.all([getTranslations("evaluation"), getLocale() as Promise<Locale>, getCurrentUser()])
+  const [t, locale, user, zone] = await Promise.all([getTranslations("evaluation"), getLocale() as Promise<Locale>, getCurrentUser(), getTimeZone()])
 
   const shell = (body: React.ReactNode) => (
     <div className="mx-auto max-w-5xl px-5 py-6 lg:px-8">
@@ -72,7 +73,11 @@ export default async function AiEvaluationPage({ searchParams }: { searchParams:
   if (!entries) return shell(<Card><EmptyState mood="thinking" title={t("notReadyTitle")} body={t("errors.notReady")} /></Card>)
 
   const [numbers, quota] = await Promise.all([accountNumbers(user.id), quotaOf(user.id).catch(() => null)])
-  const dayFmt = new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })
+  // Times in the player's zone; the months and the daily limit stay on WIB (lib/demo/evaluation.ts).
+  const stamp = (iso: string) => {
+    const ms = new Date(iso).getTime()
+    return { time: dayMonthTime(ms, zone, locale), zone: zoneName(zone, ms) }
+  }
 
   const months = new Map<string, PickerMonth>()
   for (const e of entries) {
@@ -85,7 +90,7 @@ export default async function AiEvaluationPage({ searchParams }: { searchParams:
       pair: e.trade.pair,
       side: e.trade.side,
       lot: e.trade.lot,
-      closed: t("closedAt", { time: dayFmt.format(new Date(e.closedAt)) }),
+      closed: t("closedAt", stamp(e.closedAt)),
       review: e.trade.review,
       note: e.trade.reviewNote,
       complete: e.complete,
@@ -120,13 +125,16 @@ export default async function AiEvaluationPage({ searchParams }: { searchParams:
   const unwritten = waiting.filter((e) => !e.complete).length
 
   return shell(
-    <EvaluationPicker
+    <>
+      {!isWibNow(zone) && <p className="mb-4 text-xs text-muted-foreground">{t("monthNote")}</p>}
+      <EvaluationPicker
       months={[...months.values()].sort((a, b) => b.month.localeCompare(a.month))}
       initial={initial}
       unwritten={unwritten}
-      quota={quota ? { ...quota, resetLabel: dayFmt.format(new Date(quota.resetAt)) } : null}
+      quota={quota ? { ...quota, reset: stamp(quota.resetAt) } : null}
       maxPerRun={AI_EVAL.MAX_PER_RUN}
       aiReady={llmConfigured()}
-    />,
+    />
+    </>,
   )
 }

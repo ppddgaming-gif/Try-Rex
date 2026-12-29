@@ -4,10 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AlertTriangle, BrainCircuit, CheckCircle2, LoaderCircle, PencilLine, RotateCcw } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import type { ReviewAnswer } from "@/lib/demo/state"
 import { lot } from "@/lib/demo/format"
-import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
+import type { Locale } from "@/lib/i18n/locale"
+import { dayMonthTime, zoneName } from "@/lib/timezone"
 
 export type PickerEntry = {
   id: string
@@ -22,7 +23,7 @@ export type PickerEntry = {
   complete: boolean
 }
 export type PickerMonth = { month: string; label: string; entries: PickerEntry[] }
-type Quota = { left: number; limit: number; resetAt: string; resetLabel: string }
+type Quota = { left: number; limit: number; resetAt: string; reset: { time: string; zone: string } }
 
 /**
  * The unevaluated journal entries by month. Picking is limited to one month
@@ -50,6 +51,7 @@ export function EvaluationPicker({
   const t = useTranslations("evaluation")
   const root = useTranslations()
   const locale = useLocale() as Locale
+  const zone = useTimeZone() ?? "Asia/Jakarta"
   const router = useRouter()
   const [picked, setPicked] = useState<string[]>(initial)
   const [busy, setBusy] = useState(false)
@@ -80,11 +82,10 @@ export function EvaluationPicker({
       })
       const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetAt?: string | null; evaluated?: string[] }
       if (!res.ok) {
-        const reset = body.resetAt
-          ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(body.resetAt))
-          : null
+        const resetMs = body.resetAt ? new Date(body.resetAt).getTime() : null
+        const reset = resetMs !== null ? { time: dayMonthTime(resetMs, zone, locale), zone: zoneName(zone, resetMs) } : null
         setError({
-          text: reset ? `${body.error ?? t("errors.saveFailed")} ${t("resetsAt", { time: reset })}` : (body.error ?? t("errors.saveFailed")),
+          text: reset ? `${body.error ?? t("errors.saveFailed")} ${t("resetsAt", reset)}` : (body.error ?? t("errors.saveFailed")),
           retry: body.code === "aiFailed" || body.code === "aiBusy" || body.code === "saveFailed" || res.status >= 500,
         })
         return
@@ -104,7 +105,7 @@ export function EvaluationPicker({
       <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
         <BrainCircuit className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <p className="min-w-0 flex-1 text-muted-foreground">
-          {quota ? (limitReached ? t("quotaNone", { time: quota.resetLabel }) : t("quotaLeft", { left: quota.left, limit: quota.limit })) : t("quotaUnknown")}
+          {quota ? (limitReached ? t("quotaNone", quota.reset) : t("quotaLeft", { left: quota.left, limit: quota.limit })) : t("quotaUnknown")}
         </p>
         <Link href="/akun-latihan/jurnal" className="font-semibold text-primary underline-offset-4 hover:underline">
           {t("toJournal")}

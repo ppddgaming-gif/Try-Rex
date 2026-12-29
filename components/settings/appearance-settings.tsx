@@ -13,7 +13,7 @@ import { setPreference, usePreferences } from "@/lib/use-preferences"
  * and is remembered on this device. Available to guests too. The language is
  * the exception: it follows the account when signed in (lib/i18n/actions.ts).
  */
-export function AppearanceSettings() {
+export function AppearanceSettings({ timeZone }: { timeZone?: ReactNode }) {
   const prefs = usePreferences()
   const t = useTranslations("settings")
 
@@ -22,6 +22,12 @@ export function AppearanceSettings() {
       <Section title={t("language.title")} hint={t("language.hint")} tour="settings-language">
         <LocaleSwitcher size="lg" />
       </Section>
+
+      {timeZone && (
+        <Section title={t("timeZone.title")} hint={t("timeZone.hint")}>
+          {timeZone}
+        </Section>
+      )}
 
       <Section title={t("theme.title")} hint={t("theme.hint")} tour="settings-theme">
         <div role="radiogroup" aria-label={t("theme.title")} className="grid gap-3 sm:grid-cols-3">

@@ -4,6 +4,7 @@ import type { ProfileSummary } from "@/components/profile-card"
 import { LevelUpToast } from "@/components/progress/level-up-toast"
 import { ProgressAccount } from "@/components/progress/progress-account"
 import { Sidebar } from "@/components/sidebar"
+import { TimeZoneSync } from "@/components/time-zone-sync"
 import { TourProvider } from "@/components/tour/tour-provider"
 import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -56,6 +57,7 @@ export default async function AppLayout({
         </main>
         <LevelUpToast />
         <ProgressAccount userId={user?.id ?? null} />
+        <TimeZoneSync />
       </div>
     </TourProvider>
   )

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ArrowRight } from "lucide-react"
@@ -10,7 +10,8 @@ import { ACCOUNT } from "@/lib/demo/config"
 import { accountStatus, usd } from "@/lib/demo/format"
 import { tradeCounts } from "@/lib/demo/history"
 import { sectionState, type DemoAccount } from "@/lib/demo/server"
-import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
+import type { Locale } from "@/lib/i18n/locale"
+import { dateOnly, zoneName } from "@/lib/timezone"
 import type { T } from "@/lib/i18n/translator"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,18 +31,16 @@ export default async function RiwayatPage() {
   if (!user) redirect("/akun-latihan")
   const state = await sectionState(user.id)
   if (!state) redirect("/akun-latihan")
-  const [counts, t, root, locale] = await Promise.all([
+  const [counts, t, root, locale, zone] = await Promise.all([
     tradeCounts(user.id),
     getTranslations("demo.ui.history"),
     getTranslations(),
-    getLocale(),
+    getLocale() as Promise<Locale>,
+    getTimeZone(),
   ])
-  const dateFmt = new Intl.DateTimeFormat(INTL_LOCALE[locale as Locale], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  })
+  // Dates in the player's zone.
+  const date = (iso: string) => dateOnly(new Date(iso).getTime(), zone, locale)
+  const newest = state.accounts[0]
 
   return (
     <div className="flex flex-col gap-5">
@@ -74,7 +73,7 @@ export default async function RiwayatPage() {
                     <span className="mt-0.5 block text-sm">{story(a, trades, t)}</span>
                     <span className="block text-xs text-muted-foreground">
                       {t.rich(active ? "lineActive" : "lineClosed", {
-                        dates: `${dateFmt.format(new Date(a.createdAt))}${a.closedAt ? ` – ${dateFmt.format(new Date(a.closedAt))}` : ""}`,
+                        dates: `${date(a.createdAt)}${a.closedAt ? ` – ${date(a.closedAt)}` : ""}`,
                         amount: usd(a.balance),
                         num: (c) => <span className="font-mono">{c}</span>,
                       })}
@@ -89,6 +88,7 @@ export default async function RiwayatPage() {
             )
           })}
         </ol>
+        {newest && <p className="mt-3 text-xs text-muted-foreground">{t("zone", { zone: zoneName(zone, new Date(newest.createdAt).getTime()) })}</p>}
       </Card>
     </div>
   )

@@ -1,11 +1,10 @@
 "use client"
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { ChevronsRight, History, LoaderCircle, ZoomIn, ZoomOut } from "lucide-react"
 import { frameOf } from "@/lib/chart-geometry"
 import { instrument } from "@/lib/demo/instruments"
-import type { Locale } from "@/lib/i18n/locale"
 import { CHART, DRAWINGS } from "@/lib/live/config"
 import { positionStats, type Drawing, type DrawingKind, type Point } from "@/lib/live/drawings"
 import {
@@ -24,7 +23,7 @@ import {
 } from "@/lib/live/geometry"
 import type { IndicatorId, Series } from "@/lib/live/indicators"
 import { measure } from "@/lib/live/measure"
-import { dayTimeLabel, indexToTime, timeToIndex } from "@/lib/live/time"
+import { indexToTime, timeToIndex } from "@/lib/live/time"
 
 /** A candle as the browser has it: `t` in seconds relative to now. */
 export type ChartCandle = { t: number; o: number; h: number; l: number; c: number }
@@ -49,7 +48,12 @@ type Props = {
   pair: string
   digits: number
   step: number
-  nowWeek: number
+  /**
+   * Weekday and hour of a candle time (seconds relative to now), never a
+   * date. The caller picks the clock: the player's zone on the trading
+   * screen, UTC in Asesmen.
+   */
+  timeLabel: (relative: number) => string
   /** Closed candles, then the forming one last (its close is the current price). */
   candles: ChartCandle[]
   /** Candles added at the front by history fetches so far: the view shifts by each new batch to stay put. */
@@ -102,7 +106,7 @@ export function LiveChart({
   pair,
   digits,
   step,
-  nowWeek,
+  timeLabel,
   candles,
   lead = 0,
   epoch = 0,
@@ -120,7 +124,6 @@ export function LiveChart({
   positionSize = 1.5,
 }: Props) {
   const t = useTranslations("demo.ui.desk")
-  const locale = useLocale() as Locale
   const box = useRef<HTMLDivElement>(null)
   const clipId = useId()
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -538,7 +541,7 @@ export function LiveChart({
                 fill="var(--muted-foreground)"
                 fontFamily="var(--font-mono)"
               >
-                {dayTimeLabel(candles[i].t, nowWeek, locale)}
+                {timeLabel(candles[i].t)}
               </text>
             ))}
 
@@ -678,7 +681,7 @@ export function LiveChart({
                 </text>
                 <rect x={hover.x - 36} y={size.h - PAD.bottom} width={72} height={PAD.bottom} fill="var(--inset)" stroke="var(--border)" />
                 <text x={hover.x} y={size.h - 7} textAnchor="middle" fontSize={11} fill="var(--foreground)" fontFamily="var(--font-mono)">
-                  {dayTimeLabel(indexToTime(times, step, Math.round(scale.xToIndex(hover.x))), nowWeek, locale)}
+                  {timeLabel(indexToTime(times, step, Math.round(scale.xToIndex(hover.x))))}
                 </text>
               </g>
             )}
@@ -723,7 +726,7 @@ export function LiveChart({
       {readout && (
         <div className="pointer-events-none absolute left-2 top-1 flex flex-col items-start gap-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
           <p className="rounded-md bg-background/70 px-2 py-0.5">
-            {dayTimeLabel(readout.t, nowWeek, locale)} · O {fmt(readout.o)} H {fmt(readout.h)} L {fmt(readout.l)} C {fmt(readout.c)}
+            {timeLabel(readout.t)} · O {fmt(readout.o)} H {fmt(readout.h)} L {fmt(readout.l)} C {fmt(readout.c)}
           </p>
           {(ema20 || ema50) && (
             <p className="flex gap-3 rounded-md bg-background/70 px-2 py-0.5">

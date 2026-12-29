@@ -23,6 +23,27 @@
     "title": "Language",
     "hint": "When you're signed in, this is saved to your account. Otherwise it's saved on this device."
   },
+  "timeZone": {
+    "title": "Time zone",
+    "hint": "Times on the Demo Account chart, the Journal, History and AI Evaluation use this zone. Saved on this device. Candles, market hours and daily limits don't change.",
+    "auto": "Automatic",
+    "autoDetected": "Automatic: {zone}",
+    "common": "Common choices",
+    "all": "All zones",
+    "current": "Times are now shown in {zone}.",
+    "blocked": "This browser refused to save the choice (cookies are blocked), so times stay in WIB.",
+    "cities": {
+      "jakarta": "Jakarta",
+      "makassar": "Makassar",
+      "jayapura": "Jayapura",
+      "singapore": "Singapore",
+      "tokyo": "Tokyo",
+      "sydney": "Sydney",
+      "london": "London",
+      "newYork": "New York",
+      "utc": "UTC"
+    }
+  },
   "theme": {
     "title": "Theme",
     "hint": "System follows your device's light/dark setting.",

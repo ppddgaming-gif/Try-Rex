@@ -118,8 +118,6 @@ export const MARKET = {
    * Shorter gaps (a few missing candles) only pause the chart.
    */
   CLOSE_GAP_SECONDS: 6 * 3600,
-  /** Weekday/hour labels and the countdown are shown in WIB. */
-  DISPLAY_UTC_OFFSET_HOURS: 7,
 } as const
 
 /**

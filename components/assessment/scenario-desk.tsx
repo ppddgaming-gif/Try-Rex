@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react"
 import { ArrowDownToLine, ArrowUpFromLine, Eraser, Minus, MousePointer2, Slash, Spline, Square, Trash2, Undo2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { INDICATOR_STYLE, LiveChart, type ChartCandle, type ChartLevel, type Tool } from "@/components/akun-latihan/live-chart"
 import type { Bar } from "@/lib/assessment/types"
+import type { Locale } from "@/lib/i18n/locale"
 import { DRAWINGS } from "@/lib/live/config"
 import type { Drawing } from "@/lib/live/drawings"
 import { ema, INDICATORS, rsi, type IndicatorId, type Series } from "@/lib/live/indicators"
-import { weekPosition } from "@/lib/live/time"
+import { dayTimeLabel, weekPosition } from "@/lib/live/time"
 import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
 
 const TOOLS: { id: Tool; icon: React.ElementType }[] = [
@@ -57,6 +58,7 @@ export function ScenarioDesk({
   const [history, setHistory] = useState<Drawing[][]>([])
   const indicatorsOn = useIndicators()
 
+  const locale = useLocale() as Locale
   const anchor = bars[context - 1].t
   const candles: ChartCandle[] = useMemo(() => bars.map((b) => ({ t: b.t - anchor, o: b.o, h: b.h, l: b.l, c: b.c })), [bars, anchor])
   const indicators = useMemo(() => {
@@ -150,7 +152,7 @@ export function ScenarioDesk({
           pair={pair}
           digits={digits}
           step={step}
-          nowWeek={weekPosition(anchor)}
+          timeLabel={(rel) => dayTimeLabel(rel, weekPosition(anchor), locale)}
           candles={candles}
           levels={levels}
           indicators={indicators}
