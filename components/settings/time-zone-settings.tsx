@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import { ChevronDown, Clock } from "lucide-react"
 import { useTimeZone, useTranslations } from "next-intl"
-import { COMMON_ZONES, detectZone, zoneFullName, type ZoneChoice } from "@/lib/timezone"
+import { COMMON_ZONES, detectZone, zoneDisplay, zoneFullName, type ZoneChoice } from "@/lib/timezone"
 import { writeZoneChoice } from "@/lib/use-time-zone"
 
 const CITY: Record<(typeof COMMON_ZONES)[number], string> = {
@@ -101,7 +101,7 @@ export function TimeZoneSettings({ choice: initial }: { choice: ZoneChoice }) {
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {blocked ? t("blocked") : t("current", { zone: zoneFullName(shown, now) })}
+        {blocked ? t("blocked") : t("current", { zone: zoneDisplay(shown, now) })}
       </p>
     </div>
   )

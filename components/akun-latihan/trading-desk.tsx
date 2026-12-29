@@ -45,7 +45,7 @@ import { INDICATORS, type ChartIndicators, type IndicatorId, type Series } from 
 import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
 import type { Locale } from "@/lib/i18n/locale"
 import { addServerXp } from "@/lib/progress/use-progress"
-import { dayTime, zoneFullName } from "@/lib/timezone"
+import { dayTime, zoneDisplay } from "@/lib/timezone"
 import { fromMarket, realAt, toMarket } from "@/lib/live/clock"
 
 export type DeskChart = {
@@ -562,7 +562,7 @@ export function TradingDesk({
                 </span>
               )}
               <Link href="/pengaturan#tampilan" className="-my-3 inline-flex min-h-11 items-center text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground">
-                {t("zone", { zone: zoneFullName(zone, (chart?.anchor ?? 0) * 1000) })}
+                {t("zone", { zone: zoneDisplay(zone, (chart?.anchor ?? 0) * 1000) })}
               </Link>
               {quote.bid !== null && quote.ask !== null && (
                 <span className="font-mono text-muted-foreground sm:ml-auto">

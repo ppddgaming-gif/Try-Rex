@@ -131,6 +131,16 @@ export function zoneFullName(zone: string, ms: number) {
   return NAMES[zone] ? `${NAMES[zone]} (${offset})` : offset
 }
 
+/**
+ * "WIB (UTC+7)", "London (UTC)", "New York (UTC-5)": where the times come
+ * from, for the trading screen's status row and Settings.
+ */
+export function zoneDisplay(zone: string, ms: number) {
+  if (NAMES[zone] || zone === "UTC" || !zone.includes("/")) return zoneFullName(zone, ms)
+  const city = zone.slice(zone.lastIndexOf("/") + 1).replaceAll("_", " ")
+  return `${city} (${utcOffsetLabel(offsetMinutes(zone, ms))})`
+}
+
 /** The zone keeps UTC+7 at `ms`, the clock the journal's months and the daily limits run on. */
 export const isWibOffset = (zone: string, ms: number) => offsetMinutes(zone, ms) === 7 * 60
 

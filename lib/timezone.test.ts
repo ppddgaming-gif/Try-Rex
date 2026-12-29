@@ -10,6 +10,7 @@ import {
   resolveZone,
   utcOffsetLabel,
   zoneCookieValue,
+  zoneDisplay,
   zoneFullName,
   zoneName,
 } from "@/lib/timezone"
@@ -80,6 +81,10 @@ describe("zone names", () => {
     expect(zoneName("America/New_York", jan)).toBe("UTC-5")
     expect(zoneFullName("America/New_York", jul)).toBe("UTC-4")
     expect(utcOffsetLabel(-210)).toBe("UTC-3:30")
+    expect(zoneDisplay("Europe/London", jan)).toBe("London (UTC)")
+    expect(zoneDisplay("America/New_York", jul)).toBe("New York (UTC-4)")
+    expect(zoneDisplay("Asia/Jakarta", jul)).toBe("WIB (UTC+7)")
+    expect(zoneDisplay("UTC", jul)).toBe("UTC")
   })
 
   it("follow London's and New York's own summer-time dates", () => {
