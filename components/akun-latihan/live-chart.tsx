@@ -6,7 +6,7 @@ import { ChevronsRight, History, LoaderCircle, ZoomIn, ZoomOut } from "lucide-re
 import { frameOf } from "@/lib/chart-geometry"
 import { instrument } from "@/lib/demo/instruments"
 import { CHART, DRAWINGS } from "@/lib/live/config"
-import { positionStats, type Drawing, type DrawingKind, type Point } from "@/lib/live/drawings"
+import { FIB_LEVELS, fibPrice, positionStats, type Drawing, type DrawingKind, type Point } from "@/lib/live/drawings"
 import {
   PAD,
   RSI_PAD,
@@ -84,7 +84,7 @@ type Props = {
 }
 
 type Draft =
-  | { mode: "create"; kind: "trendline" | "rectangle"; a: Point; b: Point; moved: boolean }
+  | { mode: "create"; kind: "trendline" | "rectangle" | "fib"; a: Point; b: Point; moved: boolean }
   | { mode: "path"; points: Point[] }
   | { mode: "drag"; id: string; handle: string; from: Point; original: Drawing; current: Drawing }
   /** A measurement: follows the pointer until `done`, then stays until the next press, Escape or a tool change. */
@@ -246,6 +246,7 @@ export function LiveChart({
     switch (d.kind) {
       case "trendline":
       case "rectangle":
+      case "fib":
         return { a: project(d.a), b: project(d.b) }
       case "path":
         return Object.fromEntries(d.points.map((p, i) => [`p${i}`, project(p)]))
@@ -323,6 +324,7 @@ export function LiveChart({
       }
       case "trendline":
       case "rectangle":
+      case "fib":
         return setDraft({ mode: "create", kind: tool, a: pt, b: pt, moved: false })
       case "path":
         return setDraft({ mode: "path", points: [pt, pt] })
@@ -388,6 +390,7 @@ export function LiveChart({
     switch (o.kind) {
       case "trendline":
       case "rectangle":
+      case "fib":
         return dr.handle === "a" ? { ...o, a: pt } : { ...o, b: pt }
       case "path":
         return { ...o, points: o.points.map((p, i) => (`p${i}` === dr.handle ? pt : p)) }
@@ -1009,6 +1012,30 @@ function DrawingShape({
           stroke={stroke}
           strokeWidth={width}
         />
+      )
+    }
+    case "fib": {
+      const a = project(d.a)
+      const b = project(d.b)
+      const x1 = Math.min(a.x, b.x)
+      const x2 = Math.max(a.x, b.x)
+      // Every level placed with the candles' own priceToY, labelled with its ratio and price.
+      const ys = FIB_LEVELS.map((level) => ({ level, price: fibPrice(d, level), y: scale.priceToY(fibPrice(d, level)) }))
+      return (
+        <g>
+          {ys.slice(1).map((l, i) => (
+            <rect key={`band-${l.level}`} x={x1} width={Math.max(1, x2 - x1)} y={Math.min(l.y, ys[i].y)} height={Math.abs(l.y - ys[i].y)} fill="var(--primary)" fillOpacity={i % 2 ? 0.05 : 0.1} />
+          ))}
+          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={1} strokeDasharray="4 3" />
+          {ys.map((l) => (
+            <g key={l.level}>
+              <line x1={x1} x2={x2} y1={l.y} y2={l.y} stroke={stroke} strokeWidth={l.level === 0 || l.level === 1 ? width : 1} />
+              <text x={x1 + 4} y={l.y - 3} fontSize={11} fill="var(--foreground)" fontFamily="var(--font-mono)">
+                {l.level} ({l.price.toFixed(digits)})
+              </text>
+            </g>
+          ))}
+        </g>
       )
     }
     case "hline": {

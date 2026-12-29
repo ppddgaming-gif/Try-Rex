@@ -11,13 +11,21 @@ export type Point = { t: number; p: number }
 export type Drawing =
   | { id: string; kind: "trendline"; a: Point; b: Point }
   | { id: string; kind: "rectangle"; a: Point; b: Point }
+  /** Fibonacci retracement from the swing's start `a` to its end `b`: level 0 at `b`, level 1 at `a`. */
+  | { id: string; kind: "fib"; a: Point; b: Point }
   | { id: string; kind: "hline"; p: number }
   | { id: string; kind: "path"; points: Point[] }
   /** Entry at `a` (time, price) running to `b.t`; SL and TP are prices. */
   | { id: string; kind: "position"; side: "buy" | "sell"; a: Point; b: Point; sl: number; tp: number }
 
 export type DrawingKind = Drawing["kind"]
-export const DRAWING_KINDS: DrawingKind[] = ["position", "trendline", "rectangle", "hline", "path"]
+export const DRAWING_KINDS: DrawingKind[] = ["position", "trendline", "rectangle", "fib", "hline", "path"]
+
+/** The retracement levels drawn, as TradingView's defaults. */
+export const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1] as const
+
+/** The price of a retracement level: back from the swing's end `b` toward its start `a`. */
+export const fibPrice = (d: { a: Point; b: Point }, level: number) => d.b.p + (d.a.p - d.b.p) * level
 
 const ID = /^[a-z0-9-]{1,40}$/
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
@@ -35,7 +43,8 @@ export function parseDrawing(v: unknown): Drawing | null {
   const id = d.id
   switch (d.kind) {
     case "trendline":
-    case "rectangle": {
+    case "rectangle":
+    case "fib": {
       const a = point(d.a)
       const b = point(d.b)
       return a && b ? { id, kind: d.kind, a, b } : null

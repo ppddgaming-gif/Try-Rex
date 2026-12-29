@@ -133,7 +133,7 @@ export type Project = (pt: Point) => XY
 
 /**
  * The drawing under pointer `p`, topmost first; null when none is within
- * `tolerance` pixels. Rectangles and positions also hit anywhere inside.
+ * `tolerance` pixels. Rectangles, retracements and positions also hit anywhere inside.
  */
 export function hitTest(drawings: readonly Drawing[], p: XY, project: Project, scale: Scale, tolerance: number): string | null {
   for (let i = drawings.length - 1; i >= 0; i--) {
@@ -150,7 +150,8 @@ export function hitTest(drawings: readonly Drawing[], p: XY, project: Project, s
           if (distToSegment(p, project(d.points[k - 1]), project(d.points[k])) <= tolerance) return d.id
         }
         break
-      case "rectangle": {
+      case "rectangle":
+      case "fib": {
         const a = project(d.a)
         const b = project(d.b)
         if (inside(p, a, b, tolerance)) return d.id
