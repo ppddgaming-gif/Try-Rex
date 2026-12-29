@@ -13,6 +13,7 @@
     "hard": "Hard"
   },
   "dash": "—",
+  "loadingPage": "Loading the page…",
   "list": {
     "two": "{a} and {b}",
     "many": "{head}, and {last}"
