@@ -1,25 +1,22 @@
 "use client"
 
-import { ViewTransition, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { usePathname } from "next/navigation"
 
 /**
- * Wraps a layout's {children} so moving between pages animates: the old page
- * fades out quickly and the new one rises in (CSS in globals.css, `.page`).
- *
- * Keying by pathname makes each route an exit/enter pair while the layout
- * around it (sidebar, headers, the auth card) stays put. Query-string changes
- * such as the dashboard filters keep the same key, so they don't animate.
- * Route navigations are React transitions, which is what activates
- * <ViewTransition>. Browsers without the View Transitions API swap pages as
- * before.
+ * Wraps a layout's {children} so a new page rises in (`.page-rise` in
+ * globals.css) while the layout around it (sidebar, headers, the auth card)
+ * stays put. Keyed by pathname, so each route mounts fresh and its loading
+ * skeleton (app/(app)/loading.tsx) appears at once; query-string changes such
+ * as the dashboard filters keep the key and don't animate. Nothing waits for
+ * the animation: the page is interactive from its first frame.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname()
 
   return (
-    <ViewTransition key={pathname} enter="page" exit="page" default="none">
+    <div key={pathname} className="page-rise">
       {children}
-    </ViewTransition>
+    </div>
   )
 }

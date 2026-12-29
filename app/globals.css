@@ -802,31 +802,22 @@ p {
 }
 
 /* ---------------------------------------------------------------------------
- * Page transitions (React <ViewTransition>, see components/page-transition.tsx)
- * The old page steps back quickly; the new one rises in. Headers and the
- * sidebar are named and pinned so only the content moves.
+ * Page transitions (components/page-transition.tsx): the new page, or its
+ * loading skeleton, rises in over 180ms the moment the route changes. A plain
+ * CSS animation on purpose: <ViewTransition> held every navigation until the
+ * new page's images had loaded and then animated a blurred full-page
+ * snapshot, which made switching features feel slow on phones. Headers and
+ * the sidebar keep their view-transition names for the transitions that
+ * remain (the trading game's chart).
  * ------------------------------------------------------------------------- */
-
-/* The old page recedes slightly as it fades; the new one comes into focus. */
-@keyframes page-out {
-  to {
-    opacity: 0;
-    transform: scale(0.985);
-    filter: blur(4px);
-  }
-}
-@keyframes page-in {
+@keyframes page-rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    filter: blur(6px);
+    transform: translate3d(0, 6px, 0);
   }
 }
-::view-transition-old(.page) {
-  animation: 0.18s var(--ease-in-quick) both page-out;
-}
-::view-transition-new(.page) {
-  animation: 0.55s var(--ease-out-expo) 0.06s both page-in;
+.page-rise {
+  animation: page-rise 0.18s var(--ease-out-quart) backwards;
 }
 
 ::view-transition-group(site-header),

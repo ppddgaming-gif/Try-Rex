@@ -13,6 +13,7 @@
     "hard": "Sulit"
   },
   "dash": "—",
+  "loadingPage": "Memuat halaman…",
   "list": {
     "two": "{a} dan {b}",
     "many": "{head}, dan {last}"
