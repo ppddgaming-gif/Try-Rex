@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ChevronDown, Lock } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import { RexTipCard } from "@/components/akun-latihan/rex-tip"
 import { TIPS, TIP_VALUES, type TipId } from "@/lib/demo/tips"
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
@@ -16,12 +16,12 @@ export function TipsList({ seen }: { seen: { id: TipId; seenAt: string }[] }) {
   const [open, setOpen] = useState<TipId | null>(null)
   const t = useTranslations("demo.ui.tipsPage")
   const tt = useTranslations("tips")
-  // A fixed time zone, so the server render and the browser print the same date.
+  // The player's zone from the server's config, so the server render and the browser print the same date.
   const dateFmt = new Intl.DateTimeFormat(INTL_LOCALE[useLocale() as Locale], {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "Asia/Jakarta",
+    timeZone: useTimeZone(),
   })
 
   return (

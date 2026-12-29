@@ -341,6 +341,7 @@
       "title": "Trading journal · Account #{n}",
       "body": "Every closed trade is recorded automatically: the plan, the result, the Disiplin checks and Rex's comments. Tap a row to see it all.",
       "pickAccount": "Choose an account",
+      "monthNote": "Journal months are counted in WIB (UTC+7), the same clock as the daily limits.",
       "accountChip": "Account #{n} · {status}",
       "emptyTitle": "The journal is empty",
       "emptyActive": "No trades yet. Your first trade will be recorded here automatically.",
@@ -372,7 +373,7 @@
       "cancel": "Cancel",
       "editNote": "Edit note",
       "addNote": "Add a note",
-      "wib": "{time} WIB"
+      "zoned": "{time} {zone}"
     },
     "review": {
       "ya": "Yes",
@@ -505,6 +506,7 @@
       "storyActive": "In progress · {n, plural, one {# trade} other {# trades}}",
       "lineActive": "{dates} · balance <num>{amount}</num>",
       "lineClosed": "{dates} · final balance <num>{amount}</num>",
+      "zone": "Dates in {zone}.",
       "journal": "Journal"
     },
     "tipsPage": {
@@ -594,6 +596,8 @@
       "marketOpen": "Market open",
       "marketClosed": "Market closed",
       "opensIn": "Opens again in {time}",
+      "opensAt": "opens {time}",
+      "zone": "Time: {zone}",
       "closesIn": "15-minute candle closes in {time}",
       "bidAsk": "Bid {bid} · Ask {ask}",
       "liveNote": "The chart runs on real time, Monday to Friday. Your position is still checked while you're offline.",

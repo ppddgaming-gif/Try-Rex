@@ -5,8 +5,9 @@ import { gunzipSync } from "node:zlib"
 import { decodeChunk, monthsBetween, type LiveBar, type Manifest, type RawChunk } from "@/lib/live/chunk"
 import { CHART, M15, MARKET, PAIR_CONFIG, TIMEFRAME_SECONDS, isLivePair, type LivePair, type Timeframe } from "@/lib/live/config"
 import { chartIndicators, type ChartIndicators } from "@/lib/live/indicators"
+import { realAt } from "@/lib/live/clock"
 import { chartAt, historyBefore, marketStatus } from "@/lib/live/market"
-import { toRelative, weekPosition } from "@/lib/live/time"
+import { toRelative } from "@/lib/live/time"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 // The only module that reads the candle data: M15 chunks, one per pair and
@@ -78,11 +79,10 @@ export type ChartSlice = {
   timeframe: Timeframe
   digits: number
   step: number
-  /** Where "now" falls in its week on the display clock (WIB), for day/hour labels. */
-  nowWeek: number
   /**
    * Real unix seconds of this "now". Relative times are relative to it; the
-   * browser shifts its drawings by the difference between two anchors. It is
+   * browser shifts its drawings by the difference between two anchors on the
+   * market clock (lib/live/clock.ts toMarket). It is
    * the real clock, so it says nothing about the data's period.
    */
   anchor: number
@@ -92,6 +92,7 @@ export type ChartSlice = {
   forming: RelBar | null
   /** Seconds until the forming M15 candle closes (the countdown); null while the market is closed. */
   closesIn: number | null
+  /** `opensIn` in real seconds (a summer-time switch in the weekend moves it by an hour). */
   market: { open: boolean; opensIn: number | null }
   /**
    * EMA 20, EMA 50 and RSI 14, one value per candle sent (closed, then the
@@ -127,12 +128,11 @@ export async function chartSlice(now: number, real: number, pair: LivePair, time
     timeframe,
     digits,
     step,
-    nowWeek: weekPosition(real + MARKET.DISPLAY_UTC_OFFSET_HOURS * 3600),
     anchor: real,
     candles: closed.map(rel),
     forming: forming ? rel(forming) : null,
     closesIn: status.open ? M15 - (((now % M15) + M15) % M15) : null,
-    market: status,
+    market: { open: status.open, opensIn: status.opensIn === null ? null : realAt(real, status.opensIn) - real },
   }
 }
 

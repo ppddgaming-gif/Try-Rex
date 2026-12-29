@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { KeyRound, Mail, Palette, Route, UserRound } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { cookies } from "next/headers"
 import { getTranslations } from "next-intl/server"
 import { AvatarUploader } from "@/components/account/avatar-uploader"
 import { EmailForm, PasswordForm, ProfileForm } from "@/components/account/account-forms"
@@ -9,9 +10,11 @@ import { Card } from "@/components/card"
 import { RexArt } from "@/components/rex-mascot"
 import { AppearanceSettings } from "@/components/settings/appearance-settings"
 import { SettingsTabs } from "@/components/settings/settings-tabs"
+import { TimeZoneSettings } from "@/components/settings/time-zone-settings"
 import { TrainingPlan } from "@/components/settings/training-plan"
 import { getCurrentUser } from "@/lib/auth"
 import { PROVIDER_NAMES } from "@/lib/auth-rules"
+import { TZ_COOKIE, parseZoneCookie } from "@/lib/timezone"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("settings"))("title") }
@@ -23,7 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Open to guests, whose account tabs invite them to sign in.
  */
 export default async function SettingsPage() {
-  const [user, t] = await Promise.all([getCurrentUser(), getTranslations("settings")])
+  const [user, t, jar] = await Promise.all([getCurrentUser(), getTranslations("settings"), cookies()])
+  const zoneChoice = parseZoneCookie(jar.get(TZ_COOKIE)?.value)?.choice ?? "auto"
   const icon = "h-4 w-4"
 
   return (
@@ -37,7 +41,7 @@ export default async function SettingsPage() {
         <SettingsTabs
           label={t("tabs.label")}
           tabs={[
-            { id: "tampilan", label: t("tabs.tampilan"), icon: <Palette className={icon} />, panel: <AppearanceSettings /> },
+            { id: "tampilan", label: t("tabs.tampilan"), icon: <Palette className={icon} />, panel: <AppearanceSettings timeZone={<TimeZoneSettings choice={zoneChoice} />} /> },
             {
               id: "profil",
               tour: "settings-tab-profil",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Card } from "@/components/card"
@@ -14,27 +14,17 @@ import { accountStatus } from "@/lib/demo/format"
 import { loadJournal } from "@/lib/demo/history"
 import { sectionState } from "@/lib/demo/server"
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
+import { dateTime, isWibNow, zoneName } from "@/lib/timezone"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("demo.ui.meta"))("jurnal") }
 }
 
-// Replay trades: historical candle times, in UTC like the chart's data.
-// Live-chart trades: real times, in WIB (never the data's period).
-const candleFormat = (locale: Locale, timeZone: string) =>
-  new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone,
-  })
 
 /**
  * The Trading Journal of one account (`?akun=<n>`; the active or latest one
  * by default). Every closed trade is written here automatically, grouped by
- * the month it closed (WIB). An entry evaluated on /ai-evaluation shows its
+ * the month it closed (WIB, whatever zone the player reads times in). An entry evaluated on /ai-evaluation shows its
  * saved result in the page's language; the others say they aren't yet.
  */
 export default async function JurnalPage({ searchParams }: { searchParams: Promise<{ akun?: string }> }) {
@@ -44,15 +34,15 @@ export default async function JurnalPage({ searchParams }: { searchParams: Promi
   if (!state) redirect("/akun-latihan")
 
   const { akun } = await searchParams
-  const [t, root, locale] = await Promise.all([getTranslations("demo.ui.journal"), getTranslations(), getLocale()])
-  const utcFmt = candleFormat(locale as Locale, "UTC")
-  const wibFmt = candleFormat(locale as Locale, "Asia/Jakarta")
+  const [t, root, locale, zone] = await Promise.all([getTranslations("demo.ui.journal"), getTranslations(), getLocale() as Promise<Locale>, getTimeZone()])
+  // Live-chart trades: real times, in the player's zone (never the data's period).
+  // Replay trades: historical candle times, in UTC like the chart's data.
   const candleLabel = (s: number | null, real: boolean) =>
     s === null
       ? null
       : real
-        ? t("wib", { time: wibFmt.format(new Date(s * 1000)) })
-        : t("utc", { time: utcFmt.format(new Date(s * 1000)) })
+        ? t("zoned", { time: dateTime(s * 1000, zone, locale), zone: zoneName(zone, s * 1000) })
+        : t("utc", { time: dateTime(s * 1000, "UTC", locale) })
   const account = state.accounts.find((a) => String(a.number) === akun) ?? state.account ?? state.accounts[0]
   const [journal, months, evaluations] = await Promise.all([loadJournal(user.id, account.id), closedMonths(user.id, account.id), loadEvaluations(user.id)])
   const rows: JournalItem[] = journal.map((r) => {
@@ -70,7 +60,7 @@ export default async function JurnalPage({ searchParams }: { searchParams: Promi
     const month = months.get(r.id) ?? "—"
     const last = groups[groups.length - 1]
     if (last?.month === month) last.rows.push(r)
-    else groups.push({ month, label: month === "—" ? "—" : monthLabel(month, INTL_LOCALE[locale as Locale]), rows: [r] })
+    else groups.push({ month, label: month === "—" ? "—" : monthLabel(month, INTL_LOCALE[locale]), rows: [r] })
   }
 
   return (
@@ -79,6 +69,7 @@ export default async function JurnalPage({ searchParams }: { searchParams: Promi
       <Card className="sm:p-7">
         <h2 className="text-base font-semibold">{t("title", { n: account.number })}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("body")}</p>
+        {!isWibNow(zone) && <p className="mt-1 text-xs text-muted-foreground">{t("monthNote")}</p>}
         {state.accounts.length > 1 && (
           <nav aria-label={t("pickAccount")} className="mt-4 flex flex-wrap gap-1.5">
             {state.accounts.map((a) => {

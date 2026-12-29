@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -43,12 +43,14 @@ import { shiftDrawing, type Drawing } from "@/lib/live/drawings"
 import { emptyPast, mergeChart, oldestTime, prependPast, rollPast, type Past } from "@/lib/live/history"
 import { INDICATORS, type ChartIndicators, type IndicatorId, type Series } from "@/lib/live/indicators"
 import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
+import type { Locale } from "@/lib/i18n/locale"
 import { addServerXp } from "@/lib/progress/use-progress"
+import { dayTime, zoneDisplay } from "@/lib/timezone"
+import { fromMarket, realAt, toMarket } from "@/lib/live/clock"
 
 export type DeskChart = {
   digits: number
   step: number
-  nowWeek: number
   /** Real unix seconds the relative times are measured from. */
   anchor: number
   candles: ChartCandle[]
@@ -132,7 +134,13 @@ export function TradingDesk({
   const tips = useTipQueue(initialView.tipsSeen)
 
   const chart = desk.chart
-  const shift = chart ? chart.anchor - base : 0
+  const zone = useTimeZone() ?? "Asia/Jakarta"
+  const locale = useLocale() as Locale
+  const anchor = chart?.anchor ?? 0
+  // A candle's real moment, printed in the player's zone (weekday and hour only).
+  const timeLabel = useCallback((rel: number) => dayTime(realAt(anchor, rel), zone, locale), [anchor, zone, locale])
+  // On the market clock: real anchors drift an hour apart across a summer-time switch.
+  const shift = chart ? toMarket(chart.anchor) - toMarket(base) : 0
   const shown = useMemo(() => (shift ? desk.drawings.map((d) => shiftDrawing(d, -shift)) : desk.drawings), [desk.drawings, shift])
   // Kept older candles, then the poll's window and the forming candle, with their indicators.
   const merged = useMemo(() => (chart ? mergeChart(desk.past, chart) : null), [chart, desk.past])
@@ -243,7 +251,7 @@ export function TradingDesk({
     const before = oldestTime(desk.past, chart)
     fetchingOlder.current = true
     setLoadingOlder(true)
-    const res = await postJson<HistoryResponse>("/api/akun-latihan/chart/history", { pair: desk.pair, timeframe: desk.timeframe, before })
+    const res = await postJson<HistoryResponse>("/api/akun-latihan/chart/history", { pair: desk.pair, timeframe: desk.timeframe, before: fromMarket(before) })
     fetchingOlder.current = false
     setLoadingOlder(false)
     if (res.error) return setError(res.error)
@@ -547,7 +555,15 @@ export function TradingDesk({
                   {t("closesIn", { time: `${pad2(Math.floor(left / 60))}:${pad2(left % 60)}` })}
                 </span>
               )}
-              {!open && opensIn !== null && <span className="text-muted-foreground">{t("opensIn", { time: duration(opensIn) })}</span>}
+              {!open && opensIn !== null && (
+                <span className="text-muted-foreground">
+                  {t("opensIn", { time: duration(opensIn) })}
+                  {chart && quote.opensIn !== null && <> · {t("opensAt", { time: dayTime(chart.anchor + quote.opensIn, zone, locale) })}</>}
+                </span>
+              )}
+              <Link href="/pengaturan#tampilan" className="-my-3 inline-flex min-h-11 items-center text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground">
+                {t("zone", { zone: zoneDisplay(zone, (chart?.anchor ?? 0) * 1000) })}
+              </Link>
               {quote.bid !== null && quote.ask !== null && (
                 <span className="font-mono text-muted-foreground sm:ml-auto">
                   {t("bidAsk", { bid: fmtPrice(desk.pair, quote.bid), ask: fmtPrice(desk.pair, quote.ask) })}
@@ -561,7 +577,7 @@ export function TradingDesk({
                   pair={desk.pair}
                   digits={chart.digits}
                   step={chart.step}
-                  nowWeek={chart.nowWeek}
+                  timeLabel={timeLabel}
                   candles={candles}
                   lead={desk.past.lead}
                   epoch={desk.past.gen}

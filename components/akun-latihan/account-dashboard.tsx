@@ -12,7 +12,7 @@ import type { AccountStats } from "@/lib/demo/stats"
 import type { DemoView } from "@/lib/demo/view"
 
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locale"
-import { useLocale } from "next-intl"
+import { useLocale, useTimeZone } from "next-intl"
 
 /**
  * The account's dashboard, Disiplin first: how the plan was kept, then what
@@ -46,7 +46,8 @@ export function AccountDashboard({
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Asia/Jakarta",
+    // The player's zone (lib/timezone.ts), the same on the server and in the browser.
+    timeZone: useTimeZone(),
   })
 
   return (

@@ -5,8 +5,8 @@ import type { OrderInput } from "@/lib/demo/orders"
 import type { TradeRow, TradingState } from "@/lib/demo/state"
 import { translator } from "@/lib/i18n/test-messages"
 import { msg, say, type Msg } from "@/lib/i18n/translator"
-import { advanceClock, dataTime, mondayOf, pickOffset, rangeIndex, RANGES, realTime } from "@/lib/live/clock"
-import { M15, MARKET, WEEK } from "@/lib/live/config"
+import { advanceClock, dataTime, fromMarket, mondayOf, pickOffset, rangeIndex, RANGES, realTime, toMarket } from "@/lib/live/clock"
+import { M15, WEEK } from "@/lib/live/config"
 import { askOf, parseOrderBody, planLiveOrder, spreadPrice, type LiveMarket } from "@/lib/live/execute"
 import fixture from "@/lib/live/fixtures/eurusd-2019-03-04.json"
 import { aggregate, chartAt, closesAfter, formingBar, marketStatus, type Bar } from "@/lib/live/market"
@@ -39,8 +39,8 @@ const indexAt = (t: number) => M15_BARS.findIndex((b) => b.t === t)
 /** A real moment whose data time, on a clock pointed at the fixture's week, is `data`. */
 function clockOn(data: number) {
   // Any real week works: weekdays line up because the offset is whole weeks.
-  const realMonday = Date.UTC(2026, 9, 5) / 1000 - MARKET.UTC_OFFSET_HOURS * 3600
-  const offset = (mondayOf(realMonday + MARKET.UTC_OFFSET_HOURS * 3600) - MON) / WEEK
+  const realMonday = fromMarket(Date.UTC(2026, 9, 5) / 1000)
+  const offset = (mondayOf(toMarket(realMonday)) - MON) / WEEK
   return { offset, real: realTime(data, offset) }
 }
 
@@ -75,7 +75,7 @@ describe("time mapping", () => {
       const off = pickOffset(real0, random)
       expect(Number.isInteger(off)).toBe(true)
       for (let real = real0; real < real0 + WEEK; real += 3600) {
-        expect(weekPosition(dataTime(real, off))).toBe(weekPosition(real + MARKET.UTC_OFFSET_HOURS * 3600))
+        expect(weekPosition(dataTime(real, off))).toBe(weekPosition(toMarket(real)))
       }
     }
   })

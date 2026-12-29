@@ -341,6 +341,7 @@
       "title": "Jurnal trading · Akun #{n}",
       "body": "Setiap trade yang ditutup tercatat otomatis: rencananya, hasilnya, pemeriksaan Disiplin dan komentar Rex. Ketuk satu baris untuk melihat semuanya.",
       "pickAccount": "Pilih akun",
+      "monthNote": "Bulan jurnal dihitung dalam WIB (UTC+7), jam yang sama dengan batas harian.",
       "accountChip": "Akun #{n} · {status}",
       "emptyTitle": "Jurnal masih kosong",
       "emptyActive": "Belum ada trade. Trade pertamamu akan tercatat di sini otomatis.",
@@ -372,7 +373,7 @@
       "cancel": "Batal",
       "editNote": "Ubah catatan",
       "addNote": "Tambah catatan",
-      "wib": "{time} WIB"
+      "zoned": "{time} {zone}"
     },
     "review": {
       "ya": "Ya",
@@ -505,6 +506,7 @@
       "storyActive": "Berjalan · {n} trade",
       "lineActive": "{dates} · saldo <num>{amount}</num>",
       "lineClosed": "{dates} · saldo akhir <num>{amount}</num>",
+      "zone": "Tanggal dalam {zone}.",
       "journal": "Jurnal"
     },
     "tipsPage": {
@@ -594,6 +596,8 @@
       "marketOpen": "Pasar buka",
       "marketClosed": "Pasar tutup",
       "opensIn": "Buka lagi dalam {time}",
+      "opensAt": "dibuka {time}",
+      "zone": "Waktu: {zone}",
       "closesIn": "Candle 15 menit tutup dalam {time}",
       "bidAsk": "Bid {bid} · Ask {ask}",
       "liveNote": "Chart berjalan mengikuti jam nyata, Senin sampai Jumat. Posisimu tetap dicek walau kamu offline.",
