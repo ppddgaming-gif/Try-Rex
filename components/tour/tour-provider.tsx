@@ -211,7 +211,7 @@ export function TourProvider({
       {notice && (
         <p
           role="status"
-          className="glass-card glass-strong pop-in fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-sm rounded-2xl px-4 py-3 text-center text-sm"
+          className="glass-card glass-strong pop-in fixed inset-x-4 bottom-[calc(var(--tabbar-h)+1rem)] z-[100] mx-auto max-w-sm rounded-2xl px-4 py-3 text-center text-sm"
         >
           {notice}
         </p>

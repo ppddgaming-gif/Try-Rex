@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, Lock } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { navItems, type NavItem } from "@/components/nav-items"
+import { navItems as allItems, type NavItem } from "@/components/nav-items"
 
 /** Locked nav items: href → the line explaining how to open it. */
 export type NavLocks = Partial<Record<string, string>>
@@ -29,14 +29,17 @@ export function NavLinks({
   className = "",
   onNavigate,
   locks = {},
+  items = allItems,
 }: {
   className?: string
   onNavigate?: () => void
   locks?: NavLocks
+  /** A part of the nav (the phone's Menu sheet); every item by default. */
+  items?: NavItem[]
 }) {
   return (
     <nav className={`flex flex-col gap-1 ${className}`}>
-      {navItems.map((item) => (
+      {items.map((item) => (
         <NavRow key={item.href} item={item} onNavigate={onNavigate} lock={locks[item.href]} />
       ))}
     </nav>

@@ -193,7 +193,7 @@ export function EvaluationPicker({
         )
       })}
 
-      <section className="sticky bottom-3 flex flex-col gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur sm:flex-row sm:items-center">
+      <section className="sticky bottom-[calc(var(--tabbar-h)+0.75rem)] flex flex-col gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">{picked.length ? t("picked", { n: picked.length, max: maxPerRun }) : t("pickHint")}</p>
           {incomplete && (

@@ -94,13 +94,15 @@ export function TourOverlay({
   useLayoutEffect(() => {
     if (!step) return
     const el = step.targets.length > 0 ? findTarget(step.targets) : null
-    if (el) {
+    // The phone's bottom bar never scrolls: its tabs are always in view.
+    if (el && !el.closest("[data-tabbar]")) {
       revealInScrollers(el)
       const docked = window.matchMedia(DOCK_QUERY).matches
       const r = el.getBoundingClientRect()
       const cardHeight = card.current?.getBoundingClientRect().height ?? 0
+      const tabBar = document.querySelector("[data-tabbar]")?.getBoundingClientRect().height ?? 0
       const band = docked
-        ? { top: PHONE_HEADER, bottom: cardHeight + 24 }
+        ? { top: PHONE_HEADER, bottom: cardHeight + 24 + tabBar }
         : { top: window.matchMedia("(min-width: 1024px)").matches ? 16 : PHONE_HEADER, bottom: 16 }
       const dy = scrollDelta(
         { top: r.top, left: r.left, width: r.width, height: r.height },
@@ -214,7 +216,7 @@ export function TourOverlay({
         data-tour-card=""
         className={[
           "tour-card glass-card glass-strong absolute rounded-2xl border-primary/40 p-4 shadow-xl outline-none sm:p-5",
-          place.kind === "dock" ? "inset-x-3 bottom-3 mx-auto max-h-[50dvh] max-w-xl overflow-y-auto" : "w-[min(360px,calc(100vw-32px))]",
+          place.kind === "dock" ? "inset-x-3 bottom-[calc(var(--tabbar-h)+0.75rem)] mx-auto max-h-[50dvh] max-w-xl overflow-y-auto" : "w-[min(360px,calc(100vw-32px))]",
         ].join(" ")}
         style={cardPosition}
       >

@@ -8,6 +8,14 @@
     "asesmen": "Assessment",
     "pengaturan": "Settings"
   },
+  "tabs": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "akunLatihan": "Demo",
+    "belajar": "Learn",
+    "aiEvaluation": "AI Eval",
+    "menu": "Menu"
+  },
   "locked": "{label}, locked. {reason}",
   "lockedTip": "{label} · locked",
   "expandSection": "Show the pages under {label}",

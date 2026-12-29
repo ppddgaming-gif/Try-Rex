@@ -1,4 +1,5 @@
 import { AppNavMobile } from "@/components/app-nav-mobile"
+import { AppTabBar } from "@/components/app-tab-bar"
 import { PageTransition } from "@/components/page-transition"
 import type { ProfileSummary } from "@/components/profile-card"
 import { LevelUpToast } from "@/components/progress/level-up-toast"
@@ -52,9 +53,10 @@ export default async function AppLayout({
       <div className="flex min-h-screen">
         <Sidebar profile={profile} locks={locks} />
         <main className="app-main flex-1 min-w-0">
-          <AppNavMobile profile={profile} locks={locks} />
+          <AppNavMobile />
           <PageTransition>{children}</PageTransition>
         </main>
+        <AppTabBar profile={profile} locks={locks} />
         <LevelUpToast />
         <ProgressAccount userId={user?.id ?? null} />
         <TimeZoneSync />
