@@ -6,7 +6,7 @@ import { toOpenTrade, type TradingState } from "@/lib/demo/state"
 import { TRADE_COLUMNS, loadTrading, toTradeRow, type Row } from "@/lib/demo/trading"
 import { buildView, type DemoEvent, type DemoView } from "@/lib/demo/view"
 import { msg, type Msg } from "@/lib/i18n/translator"
-import { advanceClock, dataTime, pickOffset, rangeEndReal, rangeIndex, RANGES, realTime } from "@/lib/live/clock"
+import { advanceClock, dataTime, pickOffset, rangeEndReal, rangeIndex, RANGES, realAt, realTime } from "@/lib/live/clock"
 import { LIVE, M15, MARKET } from "@/lib/live/config"
 import {
   askOf,
@@ -82,7 +82,9 @@ async function marketAt(pair: string, clock: LiveClock, real: number) {
     real,
     rangeAvg: averageRangeAt(past, data, LIVE.RANGE_AVG_M15),
   }
-  return { market, opensIn: status.opensIn, hasPrice: bid !== null }
+  // Real seconds: the data's gap and the real one differ by an hour across a summer-time switch.
+  const opensIn = status.opensIn === null ? null : realAt(real, status.opensIn) - real
+  return { market, opensIn, hasPrice: bid !== null }
 }
 
 type Loaded = { state: TradingState; lessonPassed: boolean }

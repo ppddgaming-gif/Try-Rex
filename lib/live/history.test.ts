@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { toMarket } from "@/lib/live/clock"
 import { emptyPast, mergeChart, oldestTime, prependPast, rollPast, type ChartPart } from "@/lib/live/history"
 
 // Older candles kept in the browser: they must line up with every later poll,
@@ -22,10 +23,10 @@ function poll(anchor: number, n: number, salt = 0): ChartPart {
   return { anchor, candles, forming: { t: 0, ...candleAt(anchor, salt) }, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14) } }
 }
 
-/** A history batch: `n` candles ending right before real time `before`. */
+/** A history batch: `n` candles ending right before market time `before` (what oldestTime gives). */
 function batch(anchor: number, before: number, n: number, done = false): ChartPart & { done: boolean } {
   const start = before - n * STEP
-  const candles = Array.from({ length: n }, (_, i) => ({ t: start + i * STEP - anchor, ...candleAt(start + i * STEP) }))
+  const candles = Array.from({ length: n }, (_, i) => ({ t: start + i * STEP - toMarket(anchor), ...candleAt(start + i * STEP) }))
   const series = (k: number) => Array.from({ length: n }, (_, i) => (start + i * STEP) / STEP + k)
   return { anchor, candles, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14) }, done }
 }

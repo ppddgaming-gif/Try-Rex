@@ -1,16 +1,17 @@
+import { toMarket } from "@/lib/live/clock"
 import { INDICATORS, type IndicatorId, type Series } from "@/lib/live/indicators"
 
 // Older candles on the trading screen. Every poll sends the latest
 // CHART.BARS candles; the browser keeps the ones that have scrolled out of
 // that window, and fetches older ones in batches when the player pans back
-// (POST /api/akun-latihan/chart/history). They are kept at their real time
-// (the chart's anchor + their relative time), which never changes for a
-// candle while the account's clock stays put, so they merge with every later
-// poll. If the clock jumps (the data range changes at a weekend), the same
-// real times hold different candles: the browser sees the mismatch and
-// starts over. Pure and client-safe.
+// (POST /api/akun-latihan/chart/history). They are kept at their market
+// time (the chart's anchor on the market clock + their relative time), which
+// never changes for a candle while the account's clock stays put, summer-time
+// switches included, so they merge with every later poll. If the clock jumps
+// (the data range changes at a weekend), the same times hold different
+// candles: the browser sees the mismatch and starts over. Pure and client-safe.
 
-/** A closed candle the browser keeps: its real open time `T`, and its indicator values. */
+/** A closed candle the browser keeps: its open time `T` on the market clock, and its indicator values. */
 export type PastBar = { T: number; o: number; h: number; l: number; c: number } & Record<IndicatorId, number | null>
 
 export type Past = {
@@ -43,8 +44,9 @@ export type ChartPart = {
 
 /** The closed candles of a chart, kept form. */
 function closedBars(part: ChartPart): PastBar[] {
+  const now = toMarket(part.anchor)
   return part.candles.map((c, i) => {
-    const bar = { T: part.anchor + c.t, o: c.o, h: c.h, l: c.l, c: c.c } as PastBar
+    const bar = { T: now + c.t, o: c.o, h: c.h, l: c.l, c: c.c } as PastBar
     for (const id of INDICATORS) bar[id] = part.indicators[id]?.[i] ?? null
     return bar
   })
@@ -79,11 +81,11 @@ export function rollPast(past: Past, key: string, prev: ChartPart | null, next: 
   return left.length ? { ...past, bars: [...past.bars, ...left] } : past
 }
 
-/** The real time of the oldest candle on the chart: where the next history batch ends. */
-export const oldestTime = (past: Past, part: ChartPart) => (past.bars.length ? past.bars[0].T : part.anchor + (part.candles[0]?.t ?? 0))
+/** The market time of the oldest candle on the chart: where the next history batch ends (fromMarket for the route). */
+export const oldestTime = (past: Past, part: ChartPart) => (past.bars.length ? past.bars[0].T : toMarket(part.anchor) + (part.candles[0]?.t ?? 0))
 
 /**
- * A history batch asked for with `before` (the real time of the oldest
+ * A history batch asked for with `before` (the market time of the oldest
  * candle then), added at the front of the chart now showing `part`. A batch
  * for another chart, or whose front has moved since, is ignored.
  */
@@ -95,10 +97,11 @@ export function prependPast(past: Past, key: string, part: ChartPart, before: nu
 
 /** The chart as drawn: kept candles, then the poll's closed candles and the forming one, all relative to the poll's anchor. */
 export function mergeChart(past: Past, part: ChartPart): { candles: Rel[]; indicators: Record<IndicatorId, Series> } {
-  const first = part.candles.length ? part.anchor + part.candles[0].t : Infinity
+  const now = toMarket(part.anchor)
+  const first = part.candles.length ? now + part.candles[0].t : Infinity
   const kept = past.bars.filter((b) => b.T < first)
   const candles = [
-    ...kept.map((b) => ({ t: b.T - part.anchor, o: b.o, h: b.h, l: b.l, c: b.c })),
+    ...kept.map((b) => ({ t: b.T - now, o: b.o, h: b.h, l: b.l, c: b.c })),
     ...part.candles,
     ...(part.forming ? [part.forming] : []),
   ]

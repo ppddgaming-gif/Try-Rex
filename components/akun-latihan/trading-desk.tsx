@@ -46,6 +46,7 @@ import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
 import type { Locale } from "@/lib/i18n/locale"
 import { addServerXp } from "@/lib/progress/use-progress"
 import { dayTime, zoneFullName } from "@/lib/timezone"
+import { fromMarket, realAt, toMarket } from "@/lib/live/clock"
 
 export type DeskChart = {
   digits: number
@@ -137,8 +138,9 @@ export function TradingDesk({
   const locale = useLocale() as Locale
   const anchor = chart?.anchor ?? 0
   // A candle's real moment, printed in the player's zone (weekday and hour only).
-  const timeLabel = useCallback((rel: number) => dayTime(anchor + rel, zone, locale), [anchor, zone, locale])
-  const shift = chart ? chart.anchor - base : 0
+  const timeLabel = useCallback((rel: number) => dayTime(realAt(anchor, rel), zone, locale), [anchor, zone, locale])
+  // On the market clock: real anchors drift an hour apart across a summer-time switch.
+  const shift = chart ? toMarket(chart.anchor) - toMarket(base) : 0
   const shown = useMemo(() => (shift ? desk.drawings.map((d) => shiftDrawing(d, -shift)) : desk.drawings), [desk.drawings, shift])
   // Kept older candles, then the poll's window and the forming candle, with their indicators.
   const merged = useMemo(() => (chart ? mergeChart(desk.past, chart) : null), [chart, desk.past])
@@ -249,7 +251,7 @@ export function TradingDesk({
     const before = oldestTime(desk.past, chart)
     fetchingOlder.current = true
     setLoadingOlder(true)
-    const res = await postJson<HistoryResponse>("/api/akun-latihan/chart/history", { pair: desk.pair, timeframe: desk.timeframe, before })
+    const res = await postJson<HistoryResponse>("/api/akun-latihan/chart/history", { pair: desk.pair, timeframe: desk.timeframe, before: fromMarket(before) })
     fetchingOlder.current = false
     setLoadingOlder(false)
     if (res.error) return setError(res.error)

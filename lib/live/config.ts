@@ -106,12 +106,19 @@ export const M15 = 900
 /**
  * The live clock. The chart runs on real time: data time = market time −
  * the account's offset (whole weeks, so a real Monday is a Monday in the
- * data). Market time is real UTC plus UTC_OFFSET_HOURS, the data's own
- * clock: its week opens Monday 00:00 and closes Friday about 23:45, which is
- * Monday 05:00 to Saturday about 04:45 WIB.
+ * data). Market time is the data's own broker clock: its week opens Monday
+ * 00:00 and closes Friday about 23:45. Like that broker, it is UTC+2 in
+ * winter and UTC+3 during EU summer time (last Sunday of March 01:00 UTC to
+ * last Sunday of October 01:00 UTC), so 10:00 market time is 08:00 in London
+ * all year (lib/live/clock.ts marketOffset). Summer time applies from
+ * SUMMER_TIME_FROM: every real moment before it stays on +2, so trades
+ * booked before then keep their times.
  */
 export const MARKET = {
-  UTC_OFFSET_HOURS: 2,
+  WINTER_OFFSET_HOURS: 2,
+  SUMMER_OFFSET_HOURS: 3,
+  /** The first EU summer time the market clock follows. */
+  SUMMER_TIME_FROM: "2027-03-28T01:00:00Z",
   /**
    * A stretch without candles at least this long closes the market (weekend,
    * holiday): a position still open closes at the last candle before it.
