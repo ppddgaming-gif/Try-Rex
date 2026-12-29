@@ -8,6 +8,14 @@
     "asesmen": "Asesmen",
     "pengaturan": "Pengaturan"
   },
+  "tabs": {
+    "label": "Navigasi utama",
+    "dashboard": "Dashboard",
+    "akunLatihan": "Akun Demo",
+    "belajar": "Belajar",
+    "aiEvaluation": "AI Eval",
+    "menu": "Menu"
+  },
   "locked": "{label}, terkunci. {reason}",
   "lockedTip": "{label} · terkunci",
   "expandSection": "Tampilkan halaman di bawah {label}",

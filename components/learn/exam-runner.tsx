@@ -164,7 +164,7 @@ export function ExamRunner({ level, hasNext }: { level: LevelId; hasNext: boolea
       </ol>
 
       {!result && (
-        <div className="sticky bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-[calc(var(--tabbar-h)+0.75rem)] flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
           <p className="font-mono text-sm tabular-nums text-muted-foreground">{t("progress", { done: answered, total: paper.questions.length })}</p>
           <button type="button" onClick={submit} disabled={busy || answered < paper.questions.length} className="btn">
             {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t("submit")}

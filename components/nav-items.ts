@@ -25,3 +25,16 @@ export const navItems: NavItem[] = [
   },
   { href: "/pengaturan", key: "pengaturan", icon: Settings, tour: "nav-pengaturan" },
 ]
+
+/**
+ * The phone's bottom bar (AppTabBar), in its own order: these four, then
+ * "Menu" for everything else (the other items, and these items' children).
+ */
+export const TAB_HREFS = ["/dashboard", "/akun-latihan", "/belajar", "/ai-evaluation"] as const
+
+const isTab = (href: string) => (TAB_HREFS as readonly string[]).includes(href)
+
+/** What the phone's Menu sheet lists: the items without a tab, plus the tabs' children (Asesmen). */
+export const menuItems: NavItem[] = navItems.flatMap((item) =>
+  isTab(item.href) ? (item.children ?? []).map((c) => ({ ...c, match: "prefix" as const })) : [item],
+)

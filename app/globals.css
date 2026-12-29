@@ -631,6 +631,30 @@ p {
     transform: translate3d(0, -8px, 0);
   }
 }
+/* A sheet that rises from the bottom bar instead of dropping from the top. */
+.presence-up[data-open="false"] {
+  transform: translate3d(0, 12px, 0);
+}
+@starting-style {
+  .presence-up[data-open="true"] {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+/* A backdrop: fades only. */
+.fade-presence {
+  transition:
+    opacity 0.22s var(--ease-out-quart),
+    display 0.22s allow-discrete;
+}
+.fade-presence[data-open="false"] {
+  display: none;
+  opacity: 0;
+}
+@starting-style {
+  .fade-presence[data-open="true"] {
+    opacity: 0;
+  }
+}
 
 /* Menu ⇄ close icon: the incoming glyph turns in rather than popping. */
 .icon-swap {
@@ -929,7 +953,19 @@ p {
   width: var(--sidebar-w);
   transition: width 0.45s var(--ease-spring);
 }
+/* The phone's bottom bar (AppTabBar): 4rem plus the home-indicator inset.
+ * The page keeps room for it, and bottom-sticky bars and the docked tour
+ * card sit above it (bottom: calc(var(--tabbar-h) + …)). Zero from lg up. */
+:root {
+  --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (width >= 64rem) {
+  :root {
+    --tabbar-h: 0px;
+  }
+}
 .app-main {
+  padding-bottom: var(--tabbar-h);
   transition: margin-left 0.45s var(--ease-spring);
 }
 @media (width >= 64rem) {
