@@ -126,6 +126,25 @@
     "askLabel": "Ask · buy price",
     "spreadLabel": "Spread 1 pip",
     "sessionsTitle": "Forex market sessions in WIB hours (approximate)",
-    "overlap": "London and New York overlap"
+    "overlap": "London and New York overlap",
+    "ordersTitle": "Where each order's level sits against the current price",
+    "ordersNow": "Current price",
+    "ordersLimit": "Limit",
+    "ordersStop": "Stop",
+    "ordersLimitSub": "waits for price to turn",
+    "ordersStopSub": "waits for a break"
+  },
+  "case": {
+    "title": "Short cases",
+    "hint": "Optional. Pick your answer, then read the explanation. Not scored and not saved.",
+    "number": "Case {n}",
+    "choices": "Answer choices",
+    "right": "Right.",
+    "wrong": "Not quite.",
+    "again": "Try again"
+  },
+  "related": {
+    "title": "Related lessons",
+    "level": "L{n}"
   }
 }

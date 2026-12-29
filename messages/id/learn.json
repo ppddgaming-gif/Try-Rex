@@ -126,6 +126,25 @@
     "askLabel": "Ask · harga beli",
     "spreadLabel": "Spread 1 pip",
     "sessionsTitle": "Sesi pasar forex dalam jam WIB (perkiraan)",
-    "overlap": "London dan New York tumpang tindih"
+    "overlap": "London dan New York tumpang tindih",
+    "ordersTitle": "Posisi level order terhadap harga sekarang",
+    "ordersNow": "Harga sekarang",
+    "ordersLimit": "Limit",
+    "ordersStop": "Stop",
+    "ordersLimitSub": "tunggu harga berbalik",
+    "ordersStopSub": "tunggu harga tembus"
+  },
+  "case": {
+    "title": "Kasus kecil",
+    "hint": "Opsional. Pilih jawabanmu, lalu baca penjelasannya. Tidak dinilai dan tidak disimpan.",
+    "number": "Kasus {n}",
+    "choices": "Pilihan jawaban",
+    "right": "Tepat.",
+    "wrong": "Belum tepat.",
+    "again": "Coba lagi"
+  },
+  "related": {
+    "title": "Pelajaran terkait",
+    "level": "L{n}"
   }
 }

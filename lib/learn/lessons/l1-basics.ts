@@ -28,7 +28,7 @@ export const whatIsForex: Lesson = {
     "Pasar tempat mata uang dunia dipertukarkan: tanpa gedung, buka 24 jam lima hari seminggu, dengan risiko yang perlu dipahami sejak awal.",
     "The market where the world's currencies are exchanged: no building, open 24 hours five days a week, with risks to understand from day one.",
   ),
-  material: ["Mengenal Dasar Trading Forex- Cara Kerja, Risiko, dan Keuntungan.pdf", "Pasar forex dan liquiditas.pdf"],
+  material: ["Mengenal Dasar Trading Forex- Cara Kerja, Risiko, dan Keuntungan.pdf", "Pasar forex dan liquiditas.pdf", "Materi Broker Legal dan Ilegal"],
   blocks: [
     {
       kind: "p",
@@ -90,6 +90,17 @@ export const whatIsForex: Lesson = {
         "In Indonesia, leveraged forex trading must go through a broker licensed by BAPPEBTI that is also a futures exchange member. Practising on a demo account first is recommended before using real money.",
       ),
     },
+    // The handout above predates the 2025 handover; the newer handout "Materi Broker Legal dan Ilegal" says so, dated.
+    {
+      kind: "callout",
+      tone: "warning",
+      title: tx("Pembaruan per Desember 2026", "Update as of December 2026"),
+      text: tx(
+        "Sejak 10 Januari 2025, pengawas derivatif forex di Indonesia adalah Bank Indonesia, bukan lagi Bappebti. Untuk forex, klaim \"terdaftar di Bappebti\" saja sudah tidak cukup. Cara mengecek izin ada di pelajaran Broker Legal dan Ilegal.",
+        "Since 10 January 2025, the supervisor of forex derivatives in Indonesia is Bank Indonesia, no longer Bappebti. For forex, \"registered with Bappebti\" alone is no longer enough. How to check a licence is in the Legal and Illegal Brokers lesson.",
+      ),
+    },
+    { kind: "related", slugs: ["broker-legal-ilegal"] },
     {
       kind: "check",
       items: [

@@ -236,6 +236,71 @@ export function Sessions() {
   )
 }
 
+/**
+ * The four pending orders around the current price (handout "Jenis Order"):
+ * limits wait for price to come back and turn, stops wait for it to break
+ * through. Buy labels in the buy colour, sell in the sell colour.
+ */
+export function PendingOrders() {
+  const t = useTranslations("learn.diagrams")
+  // A narrow viewBox, so the text stays readable when the figure shrinks to a phone's width.
+  const y = { top: 100, now: 180, bottom: 260 }
+  const levels = [
+    { y: y.top, price: "1,1030" },
+    { y: y.now, price: "1,1000" },
+    { y: y.bottom, price: "1,0970" },
+  ]
+  const arrow = (points: string) => (
+    <polyline points={points} fill="none" stroke="var(--muted-foreground)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" markerEnd="url(#po-arrow)" />
+  )
+  const name = (x: number, yy: number, text: string, buy: boolean, anchor: "middle" | "start" = "middle") => (
+    <text x={x} y={yy} textAnchor={anchor} fontSize={15} fontWeight={700} fontFamily="var(--font-mono)" fill={buy ? "var(--success)" : "var(--danger)"}>
+      {text}
+    </text>
+  )
+  const head = (x: number, title: string, sub: string) => (
+    <g>
+      <text x={x} y={24} textAnchor="middle" fontSize={16} fontWeight={700} fill="var(--foreground)" fontFamily="var(--font-sans)">
+        {title}
+      </text>
+      <text x={x} y={44} textAnchor="middle" fontSize={13} fill="var(--muted-foreground)" fontFamily="var(--font-sans)">
+        {sub}
+      </text>
+    </g>
+  )
+  return (
+    <Frame title={t("ordersTitle")} viewBox="0 0 400 320">
+      <defs>
+        <marker id="po-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--muted-foreground)" />
+        </marker>
+      </defs>
+      {levels.map((l) => (
+        <g key={l.price}>
+          <line x1={58} x2={396} y1={l.y} y2={l.y} stroke={l.y === y.now ? "var(--foreground)" : "var(--border)"} strokeWidth={l.y === y.now ? 2 : 1.5} strokeDasharray={l.y === y.now ? undefined : "5 4"} />
+          <text x={52} y={l.y + 4} textAnchor="end" fontSize={12} fontFamily="var(--font-mono)" fill="var(--muted-foreground)">
+            {l.price}
+          </text>
+        </g>
+      ))}
+      <text x={396} y={y.now - 8} textAnchor="end" fontSize={13} fontWeight={700} fill="var(--foreground)" fontFamily="var(--font-sans)">
+        {t("ordersNow")}
+      </text>
+      {head(142, t("ordersLimit"), t("ordersLimitSub"))}
+      {head(316, t("ordersStop"), t("ordersStopSub"))}
+      <line x1={230} x2={230} y1={56} y2={310} stroke="var(--border)" />
+      {arrow("70,180 140,104 200,150")}
+      {arrow("70,180 140,256 200,210")}
+      {arrow("245,180 315,104 380,62")}
+      {arrow("245,180 315,256 380,298")}
+      {name(142, y.top - 12, "Sell Limit", false)}
+      {name(142, y.bottom + 26, "Buy Limit", true)}
+      {name(242, y.top - 12, "Buy Stop", true, "start")}
+      {name(242, y.bottom + 26, "Sell Stop", false, "start")}
+    </Frame>
+  )
+}
+
 export const DIAGRAMS = {
   "candle-anatomy": CandleAnatomy,
   "trend-shapes": TrendShapes,
@@ -243,4 +308,5 @@ export const DIAGRAMS = {
   leverage: Leverage,
   "pair-quote": PairQuote,
   sessions: Sessions,
+  "pending-orders": PendingOrders,
 } as const

@@ -70,7 +70,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </div>
 
           <div className="mt-10">
-            <SourceList material={lesson.material} sources={lesson.sources} />
+            <SourceList material={lesson.material} sources={lesson.sources} note={lesson.sourcesNote?.[locale]} />
           </div>
         </LevelGate>
       </div>

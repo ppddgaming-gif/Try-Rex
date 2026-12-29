@@ -16,7 +16,7 @@ export function DraftNote() {
 }
 
 /** The foot of a lesson: the handouts it is taken from, and the references they list. */
-export function SourceList({ material, sources }: { material: string[]; sources: Source[] }) {
+export function SourceList({ material, sources, note }: { material: string[]; sources: Source[]; note?: string }) {
   const t = useTranslations("learn.sources")
   return (
     <section aria-labelledby="sumber" className="rounded-2xl border border-border bg-card p-5">
@@ -34,9 +34,12 @@ export function SourceList({ material, sources }: { material: string[]; sources:
       {sources.length > 0 && (
         <>
           <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-faint">{t("references")}</p>
-          <ul className="mt-1 flex flex-col gap-1 text-sm text-muted-foreground">
+          {/* Numbered: lessons cite them as [1], [2] … in the handout's order. */}
+          <ol className="mt-1 flex flex-col gap-1 text-sm text-muted-foreground">
             {sources.map((s, i) => (
-              <li key={i}>
+              <li key={i} className="flex gap-2">
+                <span className="shrink-0 font-mono text-xs leading-5 text-faint">[{i + 1}]</span>
+                <span>
                 {s.url ? (
                   <a href={s.url} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:text-primary-hi">
                     {s.title}
@@ -45,11 +48,13 @@ export function SourceList({ material, sources }: { material: string[]; sources:
                   <span className="font-semibold text-foreground/85">{s.title}</span>
                 )}
                 {s.publisher && <span>, {s.publisher}</span>}
+                </span>
               </li>
             ))}
-          </ul>
+          </ol>
         </>
       )}
+      {note && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{note}</p>}
       <p className="mt-4 text-xs leading-relaxed text-faint">{t("disclaimer")}</p>
     </section>
   )

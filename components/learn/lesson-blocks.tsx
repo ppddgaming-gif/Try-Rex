@@ -1,13 +1,16 @@
-import { AlertTriangle, BookMarked, Calculator, HelpCircle, Lightbulb, Quote } from "lucide-react"
+import Link from "next/link"
+import { AlertTriangle, ArrowRight, BarChart3, BookMarked, Calculator, HelpCircle, Lightbulb, Quote } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { CandlestickChart } from "@/components/candlestick-chart"
 import { GlossaryParts } from "@/components/glossary/glossary-text"
+import { CaseQuiz } from "@/components/learn/case-quiz"
 import { DIAGRAMS } from "@/components/learn/diagrams"
 import { CHART, PLOT_W, candleX, frameOf, priceToY } from "@/lib/chart-geometry"
 import { periodLabel, timeLabel } from "@/lib/challenge-text"
 import { splitTerms } from "@/lib/glossary"
 import type { Locale } from "@/lib/i18n/locale"
 import { chartFor, type LearnChart, type Panel } from "@/lib/learn/charts"
+import { lessonBySlug } from "@/lib/learn/content"
 import type { Block, Text } from "@/lib/learn/types"
 
 // Red and green mean price direction only, so warnings are amber, tips the
@@ -158,6 +161,55 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
                 </div>
               </section>
             )
+          case "case":
+            // Only this lesson's language goes to the browser.
+            return <CaseQuiz key={i} items={b.items.map((c) => ({ scenario: say(c.scenario), options: c.options.map(say), answer: c.answer, explain: say(c.explain) }))} />
+          case "related": {
+            const lessons = b.slugs.map((s) => lessonBySlug.get(s)).filter((l) => l !== undefined)
+            // A link to a lesson that isn't written yet shows nothing.
+            if (lessons.length === 0) return null
+            return (
+              <nav key={i} aria-label={t("related.title")} className="reveal rounded-2xl border border-border bg-inset p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-faint">{t("related.title")}</p>
+                {b.text && <p className="mt-1 text-sm text-muted-foreground">{say(b.text)}</p>}
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {lessons.map((l) => (
+                    <li key={l.slug}>
+                      <Link href={`/belajar/${l.slug}`} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:border-primary/40">
+                        <span>
+                          <span className="mr-2 font-mono text-xs text-faint">{t("related.level", { n: l.level })}</span>
+                          {say(l.title)}
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          }
+          case "bars": {
+            const top = Math.max(...b.rows.map((r) => r.value))
+            return (
+              <figure key={i} className="reveal rounded-2xl border border-border bg-card p-5">
+                <figcaption className="flex items-center gap-2 font-display font-bold">
+                  <BarChart3 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {say(b.title)}
+                </figcaption>
+                <ul className="mt-4 flex flex-col gap-2.5">
+                  {b.rows.map((r) => (
+                    <li key={r.name} className="grid grid-cols-[4.5rem_1fr] items-center gap-3 sm:grid-cols-[5.5rem_1fr]">
+                      <span className="font-mono text-xs font-semibold">{r.name}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="h-3 rounded-full bg-wait/70" style={{ width: `${Math.max(2, (r.value / top) * 78)}%` }} aria-hidden="true" />
+                        <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{say(r.label)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {b.note && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{say(b.note)}</p>}
+              </figure>
+            )
+          }
         }
       })}
     </div>
