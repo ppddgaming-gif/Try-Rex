@@ -567,6 +567,7 @@
         "position-sell": "SELL position",
         "trendline": "Trendline",
         "rectangle": "Rectangle",
+        "fib": "Fibonacci retracement",
         "hline": "Horizontal line",
         "path": "Path (double-click to finish)",
         "measure": "Measure (M): drag, or tap twice"

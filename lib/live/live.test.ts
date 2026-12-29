@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { closedBefore, decodeChunk, monthsBetween, type LiveBar } from "@/lib/live/chunk"
 import { TIMEFRAME_SECONDS } from "@/lib/live/config"
-import { parseDrawing, parseDrawings, positionStats, shiftDrawing, type Drawing } from "@/lib/live/drawings"
+import { FIB_LEVELS, fibPrice, parseDrawing, parseDrawings, positionStats, shiftDrawing, type Drawing } from "@/lib/live/drawings"
 import { historyBefore } from "@/lib/live/market"
 import { dayTimeLabel, indexToTime, timeToIndex, toAbsolute, toRelative, weekPosition } from "@/lib/live/time"
 
@@ -138,6 +138,17 @@ describe("drawings", () => {
     expect(parseDrawing({ id: "d3", kind: "path", points: [a] })).toBeNull()
     expect(parseDrawing({ id: "d4", kind: "circle", a, b })).toBeNull()
     expect(parseDrawing({ id: "d5", kind: "rectangle", a, b: { t: 0, p: -1 } })).toBeNull()
+    expect(parseDrawing({ id: "f1", kind: "fib", a, b })).toEqual({ id: "f1", kind: "fib", a, b })
+    expect(parseDrawing({ id: "f2", kind: "fib", a })).toBeNull()
+  })
+
+  it.each([
+    { name: "a rise", a: 1.1, b: 1.2, want: [1.2, 1.1764, 1.1618, 1.15, 1.1382, 1.1214, 1.1] },
+    { name: "a fall", a: 1.2, b: 1.1, want: [1.1, 1.1236, 1.1382, 1.15, 1.1618, 1.1786, 1.2] },
+    { name: "a JPY-scale fall", a: 150, b: 140, want: [140, 142.36, 143.82, 145, 146.18, 147.86, 150] },
+  ])("retracement levels run from the swing's end back to its start ($name)", ({ a, b, want }) => {
+    const d = { a: { t: 0, p: a }, b: { t: 3600, p: b } }
+    FIB_LEVELS.forEach((level, i) => expect(fibPrice(d, level)).toBeCloseTo(want[i], 10))
   })
 
   it("a position needs SL and TP on the right sides of entry", () => {
@@ -180,6 +191,7 @@ describe("chart geometry", () => {
     const s = makeScale(1064, 424, 100, 1.0, 2.0)
     const project = (pt: { t: number; p: number }) => ({ x: s.indexToX(pt.t), y: s.priceToY(pt.p) })
     const list: Drawing[] = [
+      { id: "fib", kind: "fib", a: { t: 60, p: 1.2 }, b: { t: 80, p: 1.4 } },
       { id: "box", kind: "rectangle", a: { t: 10, p: 1.2 }, b: { t: 40, p: 1.8 } },
       { id: "line", kind: "trendline", a: { t: 0, p: 1.5 }, b: { t: 99, p: 1.5 } },
     ]
@@ -187,6 +199,7 @@ describe("chart geometry", () => {
     expect(hitTest(list, at(20, 1.5), project, s, 8)).toBe("line")
     expect(hitTest(list, at(20, 1.3), project, s, 8)).toBe("box")
     expect(hitTest(list, at(70, 1.1), project, s, 8)).toBeNull()
+    expect(hitTest(list, at(70, 1.3), project, s, 8)).toBe("fib")
   })
 
   it("drags a whole position: entry, SL and TP move together", async () => {
