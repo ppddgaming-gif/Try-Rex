@@ -573,6 +573,16 @@
         "measure": "Ukur (M): seret, atau ketuk dua kali"
       },
       "toolsNote": "Gambar hanya alat bantu analisismu: tidak dinilai dan tidak memberi saran. Tersimpan per akun, per pair.",
+      "noDataShort": "belum ada data",
+      "fullscreen": "Layar penuh",
+      "exitFullscreen": "Keluar dari layar penuh",
+      "color": "Warna gambar",
+      "colors": {
+        "amber": "Amber",
+        "green": "Hijau",
+        "red": "Merah",
+        "blue": "Biru"
+      },
       "indicators": "Indikator",
       "indicatorShow": "Tampilkan {name}",
       "indicatorHide": "Sembunyikan {name}",

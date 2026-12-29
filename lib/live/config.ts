@@ -54,7 +54,7 @@ export const CHART = {
   /** One wheel notch or button press zooms by this factor. */
   ZOOM_STEP: 1.2,
   /** Empty candle slots kept right of the last candle, room to draw into the future. */
-  RIGHT_SLOTS: 14,
+  RIGHT_SLOTS: 30,
   /**
    * Closed candles read before the first one sent, so EMA 50 and RSI 14 have
    * settled by then. Server side only: these candles never reach the browser.

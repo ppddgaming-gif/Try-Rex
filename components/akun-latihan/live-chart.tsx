@@ -6,7 +6,7 @@ import { ChevronsRight, History, LoaderCircle, ZoomIn, ZoomOut } from "lucide-re
 import { frameOf } from "@/lib/chart-geometry"
 import { instrument } from "@/lib/demo/instruments"
 import { CHART, DRAWINGS } from "@/lib/live/config"
-import { FIB_LEVELS, fibPrice, positionStats, type Drawing, type DrawingKind, type Point } from "@/lib/live/drawings"
+import { FIB_LEVELS, fibPrice, positionStats, type DrawColor, type Drawing, type DrawingKind, type Point } from "@/lib/live/drawings"
 import {
   PAD,
   RSI_PAD,
@@ -41,6 +41,17 @@ export const INDICATOR_STYLE: Record<IndicatorId, { color: string; label: string
   rsi14: { color: "var(--ind-rsi)", label: "RSI 14" },
   macd: { color: "var(--ind-macd)", label: "MACD" },
 }
+
+/** A drawing colour's token. Green and red are the player's own marks for zones they read as buying or selling. */
+export const DRAW_COLOR_VAR: Record<DrawColor, string> = {
+  amber: "var(--primary)",
+  green: "var(--success)",
+  red: "var(--danger)",
+  blue: "var(--wait)",
+}
+
+/** The kinds that take a colour. */
+export const takesColor = (kind: string): kind is "rectangle" | "fib" => kind === "rectangle" || kind === "fib"
 
 /** The RSI panel's guide lines. */
 const RSI_LEVELS = [70, 50, 30] as const
@@ -81,6 +92,10 @@ type Props = {
   marker?: { t: number; label: string }
   /** The position tool's starting SL/TP distance, in average candle ranges. */
   positionSize?: number
+  /** The colour new rectangles and retracements get. */
+  drawColor?: DrawColor
+  /** Fullscreen: the chart grows with the window instead of its fixed heights. */
+  tall?: boolean
 }
 
 type Draft =
@@ -123,6 +138,8 @@ export function LiveChart({
   onToolDone,
   marker,
   positionSize = 1.5,
+  drawColor = "amber",
+  tall = false,
 }: Props) {
   const t = useTranslations("demo.ui.desk")
   const box = useRef<HTMLDivElement>(null)
@@ -228,6 +245,7 @@ export function LiveChart({
 
   function commitNew(d: Drawing) {
     if (drawings.length >= DRAWINGS.MAX) return onToolDone()
+    if (takesColor(d.kind) && drawColor !== "amber") d = { ...d, color: drawColor } as Drawing
     onCommit([...drawings, d])
     onSelect(d.id)
     onToolDone()
@@ -517,9 +535,12 @@ export function LiveChart({
         onPointerLeave={() => setHover(null)}
         onDoubleClick={() => draft?.mode === "path" && finishPath(draft.points.slice(0, -1))}
         className={[
-          "relative h-[320px] w-full touch-none select-none overflow-hidden sm:h-[420px] lg:h-[460px]",
+          "relative w-full touch-none select-none overflow-hidden",
+          // Fullscreen: the window's height less the desk's rows (more of them wrap on phones) and the indicator panels.
+          tall ? "h-[max(300px,calc(100dvh-24rem-var(--panels)))] sm:h-[max(320px,calc(100dvh-18rem-var(--panels)))] lg:h-[max(320px,calc(100dvh-15rem-var(--panels)))]" : "h-[320px] sm:h-[420px] lg:h-[460px]",
           tool === "select" ? "cursor-default" : "cursor-crosshair",
         ].join(" ")}
+        style={tall ? ({ "--panels": `${(rsi14 ? CHART.RSI_HEIGHT + 4 : 0) + (macd && macdSignal ? CHART.MACD_HEIGHT + 4 : 0)}px` } as React.CSSProperties) : undefined}
       >
         {size.w > 0 && candles.length > 0 && (
           <svg width={size.w} height={size.h} className="block" role="img" aria-label={t("chartAria", { pair })}>
@@ -660,7 +681,7 @@ export function LiveChart({
                 <DrawingShape key={d.id} d={d} scale={scale} project={project} selected={d.id === selected} digits={digits} pip={pip} t={t} />
               ))}
               {draft?.mode === "create" && (
-                <DrawingShape d={{ id: "draft", kind: draft.kind, a: draft.a, b: draft.b }} scale={scale} project={project} selected={false} digits={digits} pip={pip} t={t} />
+                <DrawingShape d={{ id: "draft", kind: draft.kind, a: draft.a, b: draft.b, ...(takesColor(draft.kind) ? { color: drawColor } : {}) } as Drawing} scale={scale} project={project} selected={false} digits={digits} pip={pip} t={t} />
               )}
               {draft?.mode === "path" && draft.points.length >= 2 && (
                 <DrawingShape d={{ id: "draft", kind: "path", points: draft.points }} scale={scale} project={project} selected={false} digits={digits} pip={pip} t={t} />
@@ -990,7 +1011,7 @@ function DrawingShape({
   pip: number
   t: ReturnType<typeof useTranslations>
 }) {
-  const stroke = "var(--primary)"
+  const stroke = DRAW_COLOR_VAR[(takesColor(d.kind) && "color" in d && d.color) || "amber"]
   const width = selected ? 2.5 : 1.5
   switch (d.kind) {
     case "trendline": {
@@ -1007,7 +1028,7 @@ function DrawingShape({
           y={Math.min(a.y, b.y)}
           width={Math.abs(b.x - a.x)}
           height={Math.abs(b.y - a.y)}
-          fill="var(--primary)"
+          fill={stroke}
           fillOpacity={0.1}
           stroke={stroke}
           strokeWidth={width}
@@ -1024,7 +1045,7 @@ function DrawingShape({
       return (
         <g>
           {ys.slice(1).map((l, i) => (
-            <rect key={`band-${l.level}`} x={x1} width={Math.max(1, x2 - x1)} y={Math.min(l.y, ys[i].y)} height={Math.abs(l.y - ys[i].y)} fill="var(--primary)" fillOpacity={i % 2 ? 0.05 : 0.1} />
+            <rect key={`band-${l.level}`} x={x1} width={Math.max(1, x2 - x1)} y={Math.min(l.y, ys[i].y)} height={Math.abs(l.y - ys[i].y)} fill={stroke} fillOpacity={i % 2 ? 0.05 : 0.1} />
           ))}
           <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={1} strokeDasharray="4 3" />
           {ys.map((l) => (

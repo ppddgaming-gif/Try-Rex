@@ -573,6 +573,16 @@
         "measure": "Measure (M): drag, or tap twice"
       },
       "toolsNote": "Drawings are only an aid for your analysis: they aren't scored and give no advice. Saved per account, per pair.",
+      "noDataShort": "no data yet",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "color": "Drawing colour",
+      "colors": {
+        "amber": "Amber",
+        "green": "Green",
+        "red": "Red",
+        "blue": "Blue"
+      },
       "indicators": "Indicators",
       "indicatorShow": "Show {name}",
       "indicatorHide": "Hide {name}",
