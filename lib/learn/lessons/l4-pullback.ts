@@ -121,6 +121,14 @@ export const pullback: Lesson = {
       ],
     },
     {
+      kind: "related",
+      text: tx(
+        "Fibonacci dibahas per level, lengkap dengan contoh nyata dan apakah levelnya lebih kuat dari level biasa.",
+        "Fibonacci is covered level by level, with real examples and whether its levels beat ordinary ones.",
+      ),
+      slugs: ["fibonacci-retracement", "fibonacci-extension"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Beda pullback dan reversal?", "The difference between a pullback and a reversal?"), a: tx("Pullback tidak merusak struktur (HL/LH terakhir terjaga); reversal merusaknya.", "A pullback leaves the structure intact (the last HL/LH holds); a reversal breaks it.") },

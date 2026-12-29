@@ -1,9 +1,12 @@
 import Link from "next/link"
-import { AlertTriangle, ArrowRight, BarChart3, BookMarked, Calculator, HelpCircle, Lightbulb, Quote } from "lucide-react"
+import { AlertTriangle, ArrowRight, BarChart3, BookMarked, Calculator, ChevronDown, Crosshair, HelpCircle, Lightbulb, Quote } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { CandlestickChart } from "@/components/candlestick-chart"
 import { GlossaryParts } from "@/components/glossary/glossary-text"
 import { CaseQuiz } from "@/components/learn/case-quiz"
+import { ExampleChartView } from "@/components/learn/example-chart"
+import { SketchFigure } from "@/components/learn/sketch"
+import { exampleById } from "@/lib/learn/examples"
 import { DIAGRAMS } from "@/components/learn/diagrams"
 import { CHART, PLOT_W, candleX, frameOf, priceToY } from "@/lib/chart-geometry"
 import { periodLabel, timeLabel } from "@/lib/challenge-text"
@@ -29,11 +32,11 @@ const LINE_COLOR = { ema20: "var(--ind-ema20)", ema50: "var(--ind-ema50)" } as c
  * glossary terms. Server component: charts are built here from real
  * historical candles and never shipped as data.
  */
-export function LessonBlocks({ blocks }: { blocks: Block[] }) {
+export function LessonBlocks({ blocks, seen: shared }: { blocks: Block[]; seen?: Set<string> }) {
   const locale = useLocale() as Locale
   const t = useTranslations("learn")
   // One set for the whole lesson: each term is underlined where it first appears.
-  const seen = new Set<string>()
+  const seen = shared ?? new Set<string>()
   const say = (text: Text) => text[locale]
   const terms = (text: Text) => <GlossaryParts parts={splitTerms(say(text), locale, seen)} />
 
@@ -105,7 +108,7 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
             return (
               <figure key={i} className="reveal">
                 <div className="overflow-x-auto rounded-2xl border border-border">
-                  <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+                  <table className={["w-full border-collapse text-left text-sm", b.head.length <= 2 ? "" : b.head.length === 3 ? "min-w-[420px]" : "min-w-[480px]"].join(" ")}>
                     <thead className="bg-inset">
                       <tr>
                         {b.head.map((h, k) => (
@@ -188,6 +191,63 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
               </nav>
             )
           }
+          case "sketch":
+            return (
+              <div key={i} className="reveal">
+                <SketchFigure name={b.name} label={t("sketch.label")} />
+              </div>
+            )
+          case "example":
+            return (
+              <div key={i} className="reveal flex flex-col gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-faint">{t("example.title")}</p>
+                {b.ids.map((id, k) => {
+                  const ex = exampleById(id)
+                  if (!ex) return null
+                  const tone = ex.outcome === "success" ? "border-success/40 bg-success/10 text-success" : ex.outcome === "fail" ? "border-danger/40 bg-danger/10 text-danger" : "border-border bg-muted/40 text-muted-foreground"
+                  return (
+                    <figure key={id} className="rounded-2xl border border-border bg-card p-4">
+                      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                        <span className={`rounded-md border px-2 py-1 font-semibold ${tone}`}>{say(ex.title)}</span>
+                        <span className="text-muted-foreground">{t("example.real")}</span>
+                      </div>
+                      <ExampleChartView ex={ex} locale={locale} small />
+                      <figcaption className="mt-2 text-sm leading-relaxed text-foreground/90">{b.captions?.[k] ? say(b.captions[k]) : say(ex.caption)}</figcaption>
+                    </figure>
+                  )
+                })}
+              </div>
+            )
+          case "accordion":
+            return (
+              <div key={i} className="reveal flex flex-col gap-2">
+                {b.items.map((it, k) => (
+                  <details key={k} className="group rounded-2xl border border-border bg-card">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+                      <span>
+                        <span className="block font-display font-bold">{say(it.title)}</span>
+                        {it.summary && <span className="mt-0.5 block text-sm text-muted-foreground">{say(it.summary)}</span>}
+                      </span>
+                      <ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="border-t border-border px-4 pb-5 pt-4">
+                      <LessonBlocks blocks={it.blocks} seen={seen} />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )
+          case "practice":
+            return (
+              <Link key={i} href={`/belajar/latihan/${b.level}`} className="reveal lift flex min-h-14 items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
+                <Crosshair className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="flex-1">
+                  <span className="block font-display font-bold">{t("practice.cta")}</span>
+                  <span className="block text-sm text-muted-foreground">{t("practice.ctaBody")}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
+            )
           case "bars": {
             const top = Math.max(...b.rows.map((r) => r.value))
             return (

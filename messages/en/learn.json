@@ -146,5 +146,72 @@
   "related": {
     "title": "Related lessons",
     "level": "L{n}"
+  },
+  "sketch": {
+    "label": "A schematic shape, not real data"
+  },
+  "example": {
+    "title": "Real examples",
+    "real": "TRY-REX historical price data"
+  },
+  "practice": {
+    "cta": "Spot the Pattern practice",
+    "ctaBody": "Name the pattern on a real chart, then watch the next candles. Not scored.",
+    "title": "Spot the Pattern",
+    "eyebrow": "Free practice",
+    "intro2": "Spot candlestick patterns on real charts from TRY-REX's data, then watch the next candles.",
+    "intro4": "Spot chart patterns on real charts from TRY-REX's data, then watch the next candles.",
+    "note": "Not scored, not saved, and it doesn't unlock levels. Questions are drawn at random from every pattern found, failures included.",
+    "difficulty": "Difficulty",
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "hints": {
+      "easy": "The pattern is highlighted. Pick its name from four choices.",
+      "medium": "{kind, select, candle {Tap the {n, plural, one {candle} other {# candles}} that make the pattern.} other {Tap the {n} peaks or troughs that make the pattern.}} The arrow buttons help you pick precisely.",
+      "hard": "Name the pattern, then choose BUY, SELL or WAIT from what's visible now."
+    },
+    "error": "The question couldn't load. Try again in a moment.",
+    "loading": "Loading the question",
+    "real": "TRY-REX historical price data",
+    "future": "The area marked ? holds the next candles. They open once you've answered.",
+    "left": "Previous candle",
+    "right": "Next candle",
+    "mark": "Mark",
+    "unmark": "Unmark",
+    "clear": "Clear all",
+    "marked": "{n} marked",
+    "whichPattern": "Which pattern is this?",
+    "whatNow": "What's your decision now?",
+    "check": "Check",
+    "next": "Next question",
+    "nameRight": "Right: {name}.",
+    "nameWrong": "Not quite. It's a {name}.",
+    "tapsRight": "Right, those make the {name}.",
+    "tapsWrong": "Not quite. What makes the {name} is now marked on the chart.",
+    "shape": "Features:",
+    "meaning": "Meaning:",
+    "watch": "Watch out:",
+    "positionTitle": "Does the position support it?",
+    "facts": {
+      "trend": "The trend before the pattern meets the pattern's condition",
+      "level": "The pattern's end sits near a visible support or resistance",
+      "room": "The nearest opposite level ({room}) is at least 1.5 times the stop distance ({stop})",
+      "trend4": "There's a move before the pattern, as its type needs",
+      "level4": "A candle has closed outside the pattern's line",
+      "room4": "The target ({room}) is at least 1.5 times the distance to the pattern's stop ({stop})"
+    },
+    "noLevel": "none on screen",
+    "supportsWait": "With what was visible then, not every condition held, so the supported decision is WAIT.",
+    "supportsSide": "With what was visible then, every condition held, so {side} is supported.",
+    "decisionRight": "Your decision fits what was visible then.",
+    "decisionWrong": "The decision the visible information supported: {side}.",
+    "after2": "After 10 candles price {dir, select, up {rose} other {fell}} {pips}: {worked, select, yes {the way the pattern points} other {against the way the pattern points}}.",
+    "afterDoji": "After 10 candles price {dir, select, up {rose} other {fell}} {pips}. A doji alone shows no direction.",
+    "after4": "{worked, select, yes {Price reached the target first.} other {Price moved the pattern's height the other way first.}}",
+    "oneSample": "This is one sample only. Your decision is judged on what was visible then, not on this result.",
+    "pips": "{n, plural, one {# pip} other {# pips}}"
   }
 }

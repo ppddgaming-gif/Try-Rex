@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { LESSONS, LEVELS } from "@/lib/learn/content"
+import data from "@/lib/learn/examples.json"
+import { SKETCHES } from "@/lib/learn/sketches"
 import type { Block, Text } from "@/lib/learn/types"
 
 // Content checks for Belajar 101: the lessons are data, so a typo in a slug,
@@ -31,7 +33,13 @@ function texts(b: Block): Text[] {
     case "bars":
       return [b.title, ...b.rows.map((r) => r.label), ...(b.note ? [b.note] : [])]
     case "diagram":
+    case "sketch":
+    case "practice":
       return []
+    case "example":
+      return b.captions ?? []
+    case "accordion":
+      return b.items.flatMap((it) => [it.title, ...(it.summary ? [it.summary] : []), ...it.blocks.flatMap(texts)])
   }
 }
 
@@ -76,5 +84,33 @@ describe("Belajar 101 content", () => {
 
   it("draws bars only from positive numbers", () => {
     for (const l of LESSONS) for (const b of l.blocks) if (b.kind === "bars") for (const r of b.rows) expect(r.value, l.slug).toBeGreaterThan(0)
+  })
+})
+
+/** Every block, accordions opened. */
+const flat = (bs: Block[]): Block[] => bs.flatMap((b) => (b.kind === "accordion" ? [b, ...b.items.flatMap((it) => flat(it.blocks))] : [b]))
+
+describe("real examples and sketches", () => {
+  const examples = (data as unknown as { examples: Record<string, { bars: unknown[]; caption: Text; title: Text }> }).examples
+  it("uses only examples that were built, each with candles and a caption in both languages", () => {
+    for (const l of LESSONS) {
+      for (const b of flat(l.blocks)) {
+        if (b.kind !== "example") continue
+        for (const id of b.ids) {
+          const ex = examples[id]
+          expect(ex, `${l.slug}: ${id}`).toBeDefined()
+          expect(ex.bars.length, id).toBeGreaterThan(5)
+          expect(ex.title.id && ex.title.en, id).toBeTruthy()
+        }
+        if (b.captions) expect(b.captions.length, l.slug).toBe(b.ids.length)
+      }
+    }
+  })
+  it("uses only sketches that exist", () => {
+    for (const l of LESSONS) for (const b of flat(l.blocks)) if (b.kind === "sketch") expect(SKETCHES[b.name], `${l.slug}: ${b.name}`).toBeDefined()
+  })
+  it("gives every related slug a lesson", () => {
+    const slugs = new Set(LESSONS.map((l) => l.slug))
+    for (const l of LESSONS) for (const b of flat(l.blocks)) if (b.kind === "related") for (const s of b.slugs) expect(slugs.has(s), `${l.slug} → ${s}`).toBe(true)
   })
 })

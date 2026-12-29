@@ -146,5 +146,72 @@
   "related": {
     "title": "Pelajaran terkait",
     "level": "L{n}"
+  },
+  "sketch": {
+    "label": "Bentuk skematik, bukan data nyata"
+  },
+  "example": {
+    "title": "Contoh nyata",
+    "real": "Data harga historis TRY-REX"
+  },
+  "practice": {
+    "cta": "Latihan Tebak Pattern",
+    "ctaBody": "Tebak polanya di chart nyata, lalu lihat candle berikutnya. Tidak dinilai.",
+    "title": "Tebak Pattern",
+    "eyebrow": "Latihan bebas",
+    "intro2": "Tebak pola candlestick di chart nyata dari data TRY-REX, lalu lihat candle berikutnya.",
+    "intro4": "Tebak chart pattern di chart nyata dari data TRY-REX, lalu lihat candle berikutnya.",
+    "note": "Tidak dinilai, tidak disimpan, dan tidak membuka level. Soal diambil acak dari semua pola yang ditemukan, termasuk yang gagal.",
+    "difficulty": "Tingkat kesulitan",
+    "levels": {
+      "easy": "Mudah",
+      "medium": "Sedang",
+      "hard": "Sulit"
+    },
+    "hints": {
+      "easy": "Pola sudah disorot. Pilih namanya dari empat pilihan.",
+      "medium": "{kind, select, candle {Ketuk {n} candle yang membentuk pola.} other {Ketuk {n} titik puncak atau lembah yang membentuk pola.}} Tombol panah membantu memilih dengan lebih tepat.",
+      "hard": "Tentukan polanya, lalu pilih BUY, SELL, atau WAIT berdasarkan yang terlihat saat ini."
+    },
+    "error": "Soal tidak bisa dimuat. Coba lagi sebentar lagi.",
+    "loading": "Memuat soal",
+    "real": "Data harga historis TRY-REX",
+    "future": "Area bertanda ? adalah candle berikutnya. Candle itu baru dibuka setelah kamu menjawab.",
+    "left": "Candle sebelumnya",
+    "right": "Candle berikutnya",
+    "mark": "Tandai",
+    "unmark": "Hapus tanda",
+    "clear": "Hapus semua",
+    "marked": "{n} ditandai",
+    "whichPattern": "Pola apa ini?",
+    "whatNow": "Apa keputusanmu sekarang?",
+    "check": "Periksa",
+    "next": "Soal berikutnya",
+    "nameRight": "Tepat: {name}.",
+    "nameWrong": "Belum tepat. Polanya: {name}.",
+    "tapsRight": "Tepat, itu yang membentuk {name}.",
+    "tapsWrong": "Belum tepat. Yang membentuk {name} sekarang ditandai di chart.",
+    "shape": "Ciri:",
+    "meaning": "Arti:",
+    "watch": "Perhatikan:",
+    "positionTitle": "Apakah posisinya mendukung?",
+    "facts": {
+      "trend": "Tren sebelum pola sesuai syarat polanya",
+      "level": "Ujung pola berada di dekat support atau resistance yang terlihat",
+      "room": "Jarak ke level lawan terdekat ({room}) minimal 1,5 kali jarak stop loss ({stop})",
+      "trend4": "Ada gerakan sebelum pola, sesuai jenis polanya",
+      "level4": "Candle sudah ditutup di luar garis pola",
+      "room4": "Target ({room}) minimal 1,5 kali jarak ke stop loss pola ({stop})"
+    },
+    "noLevel": "tidak ada di layar",
+    "supportsWait": "Dengan informasi yang terlihat saat itu, tidak semua syarat terpenuhi, jadi keputusan yang didukung adalah WAIT.",
+    "supportsSide": "Dengan informasi yang terlihat saat itu, semua syarat terpenuhi, jadi {side} didukung.",
+    "decisionRight": "Keputusanmu sesuai dengan informasi yang terlihat saat itu.",
+    "decisionWrong": "Keputusan yang didukung informasi saat itu: {side}.",
+    "after2": "Setelah 10 candle harga {dir, select, up {naik} other {turun}} {pips}: {worked, select, yes {sesuai petunjuk pola} other {berlawanan dengan petunjuk pola}}.",
+    "afterDoji": "Setelah 10 candle harga {dir, select, up {naik} other {turun}} {pips}. Doji sendiri tidak menunjukkan arah.",
+    "after4": "{worked, select, yes {Harga mencapai target lebih dulu.} other {Harga bergerak sejauh tinggi pola ke arah lawan lebih dulu.}}",
+    "oneSample": "Ini hanya satu contoh. Keputusanmu dinilai dari yang terlihat saat itu, bukan dari hasil ini.",
+    "pips": "{n} pip"
   }
 }

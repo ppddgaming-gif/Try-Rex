@@ -139,6 +139,14 @@ export const impulsive: Lesson = {
       ],
     },
     {
+      kind: "related",
+      text: tx(
+        "Revenge trading dibahas per bentuk, dengan contoh simulasi di chart nyata dan hasil ujinya.",
+        "Revenge trading is covered form by form, with simulated examples on real charts and the test results.",
+      ),
+      slugs: ["revenge-trading"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Sebutkan empat tanda transaksi mungkin emosional.", "Name four signs a trade may be emotional."), a: tx("Terlalu cepat, lot lebih besar dari rencana, tidak ada aturan yang memicu, waktu yang buruk.", "Too fast, a bigger lot than planned, no rule triggered it, bad timing.") },

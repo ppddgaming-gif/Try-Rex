@@ -133,6 +133,14 @@ export const rsiLesson: Lesson = {
       ),
     },
     {
+      kind: "related",
+      text: tx(
+        "Sepuluh sinyal RSI dengan contoh nyata dan hasil uji: di H1 dan H4 semuanya sekitar 50%.",
+        "Ten RSI signals with real examples and test results: on H1 and H4 all are around 50%.",
+      ),
+      slugs: ["rsi-sinyal"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Rata-rata naik 8 pip, rata-rata turun 4 pip. RS dan RSI?", "Average rise 8 pips, average fall 4 pips. RS and RSI?"), a: tx("RS = 2; RSI = 100 − 100 ÷ 3 = 66,7.", "RS = 2; RSI = 100 − 100 ÷ 3 = 66.7.") },

@@ -156,6 +156,14 @@ export const movingAverage: Lesson = {
       ),
     },
     {
+      kind: "related",
+      text: tx(
+        "Enam setup EMA 20 dan 50 dengan contoh nyata dan hasil uji: semuanya dekat batas impas sebelum biaya.",
+        "Six EMA 20 and 50 setups with real examples and test results: all near break-even before costs.",
+      ),
+      slugs: ["ema-20-50-setup"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Close 5 candle: 1,2000 ; 1,2010 ; 1,2020 ; 1,2030 ; 1,2040. SMA(5)?", "Closes of 5 candles: 1.2000 ; 1.2010 ; 1.2020 ; 1.2030 ; 1.2040. SMA(5)?"), a: tx("Jumlah 6,0100 ÷ 5 = 1,2020.", "Sum 6.0100 ÷ 5 = 1.2020.") },
