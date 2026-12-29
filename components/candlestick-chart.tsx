@@ -25,10 +25,16 @@ type Props = {
    * and exit marks). Position it with priceToY() from lib/chart-geometry.
    */
   overlay?: ReactNode
+  /**
+   * Draw the axis numbers inside the SVG (default). Off when the caller prints
+   * them as HTML, so they stay readable on a phone however far the chart shrinks.
+   */
+  axisText?: boolean
 }
 
 // Delay between consecutive revealed candles.
 const REVEAL_STAGGER_MS = 45
+const r2 = (n: number) => Math.round(n * 100) / 100
 
 const { W, H, PAD_RIGHT, PAD_TOP } = CHART
 const plotW = PLOT_W
@@ -53,6 +59,7 @@ export function CandlestickChart({
   revealFrom,
   dividerAt,
   overlay,
+  axisText = true,
 }: Props) {
   const y = (p: number) => priceToY(p, min, max)
   // Axis ticks read one decimal shorter than quoted prices, as FX platforms show them.
@@ -80,6 +87,7 @@ export function CandlestickChart({
             strokeWidth={0.5}
             opacity={0.5}
           />
+          {axisText && (
           <text
             x={plotW + 8}
             y={y(p) + 3}
@@ -89,6 +97,7 @@ export function CandlestickChart({
           >
             {p.toFixed(tickDigits)}
           </text>
+          )}
         </g>
       ))}
 
@@ -153,8 +162,28 @@ export function CandlestickChart({
         )
       })}
 
-      {/* Candles */}
-      {candles.map((c, i) => {
+      {/* Candles. Without a reveal animation each colour is one path, so a lesson with many charts stays light. */}
+      {revealFrom === undefined &&
+        (["up", "down"] as const).map((side) => {
+          let wicks = ""
+          let bodies = ""
+          candles.forEach((c, i) => {
+            if (c.c >= c.o !== (side === "up")) return
+            const cx = r2(i * slot + slot / 2)
+            const yo = y(c.o)
+            const yc = y(c.c)
+            wicks += `M${cx} ${r2(y(c.h))}V${r2(y(c.l))}`
+            bodies += `M${r2(cx - cw / 2)} ${r2(Math.min(yo, yc))}h${r2(cw)}v${r2(Math.max(1.5, Math.abs(yc - yo)))}h${r2(-cw)}z`
+          })
+          const color = side === "up" ? "var(--success)" : "var(--danger)"
+          return (
+            <g key={side}>
+              <path d={wicks} stroke={color} strokeWidth={1} fill="none" />
+              <path d={bodies} fill={color} />
+            </g>
+          )
+        })}
+      {revealFrom !== undefined && candles.map((c, i) => {
         const cx = i * slot + slot / 2
         const up = c.c >= c.o
         const color = up ? "var(--success)" : "var(--danger)"
@@ -162,15 +191,16 @@ export function CandlestickChart({
         const yc = y(c.c)
         const bodyTop = Math.min(yo, yc)
         const bodyH = Math.max(1.5, Math.abs(yc - yo))
-        const revealing = revealFrom !== undefined && i >= revealFrom
+        const revealing = i >= revealFrom
         return (
           <g
             key={`candle-${i}`}
             className={revealing ? "candle-reveal" : undefined}
             style={revealing ? { animationDelay: `${(i - revealFrom) * REVEAL_STAGGER_MS}ms` } : undefined}
           >
-            <line x1={cx} x2={cx} y1={y(c.h)} y2={y(c.l)} stroke={color} strokeWidth={1} />
-            <rect x={cx - cw / 2} y={bodyTop} width={cw} height={bodyH} fill={color} rx={0.5} />
+            {/* Rounded to 0.01 of a 1000-wide viewBox: invisible, and it keeps long charts' HTML small. */}
+            <line x1={r2(cx)} x2={r2(cx)} y1={r2(y(c.h))} y2={r2(y(c.l))} stroke={color} strokeWidth={1} />
+            <rect x={r2(cx - cw / 2)} y={r2(bodyTop)} width={r2(cw)} height={r2(bodyH)} fill={color} rx={0.5} />
           </g>
         )
       })}
@@ -218,7 +248,7 @@ export function CandlestickChart({
       )}
 
       {/* Bottom time axis */}
-      {timeLabels.map((t, i) => {
+      {axisText && timeLabels.map((t, i) => {
         const x = (plotW / (timeLabels.length - 1)) * i
         const tx = Math.min(Math.max(x, 40), plotW - 40)
         return (

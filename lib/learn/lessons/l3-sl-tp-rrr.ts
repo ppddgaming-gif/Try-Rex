@@ -237,6 +237,14 @@ export const riskReward: Lesson = {
       ],
     },
     {
+      kind: "related",
+      text: tx(
+        "Expectancy dibahas lengkap: menghitung dari jurnal, biaya, berapa trade yang cukup, dan rentetan rugi yang normal.",
+        "Expectancy in full: working it out from a journal, costs, how many trades are enough, and normal losing streaks.",
+      ),
+      slugs: ["expectancy"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Win rate impas untuk RRR 1:3?", "The break-even win rate for an RRR of 1:3?"), a: tx("1 ÷ (1 + 3) = 25%.", "1 ÷ (1 + 3) = 25%.") },

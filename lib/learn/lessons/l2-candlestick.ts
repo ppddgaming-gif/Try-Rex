@@ -142,6 +142,14 @@ export const bullishBearish: Lesson = {
       ),
     },
     {
+      kind: "related",
+      text: tx(
+        "Ke-18 pola candlestick dibahas satu per satu, lengkap dengan contoh nyata dan hasil uji, di pelajaran Pola candlestick.",
+        "All 18 candlestick patterns are covered one by one, with real examples and test results, in the Candlestick patterns lessons.",
+      ),
+      slugs: ["pola-candlestick"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Candle dengan close di atas open disebut?", "A candle that closes above its open is called?"), a: tx("Bullish.", "Bullish.") },

@@ -153,6 +153,14 @@ export const patterns: Lesson = {
       ],
     },
     {
+      kind: "related",
+      text: tx(
+        "Ke-12 pola dibahas satu per satu, dengan contoh nyata dan hasil uji pada 9 pair: rata-rata mencapai target sekitar separuh kesempatan, mirip lempar koin.",
+        "All 12 patterns are covered one by one, with real examples and test results on 9 pairs: on average they reached their target about half the time, much like a coin toss.",
+      ),
+      slugs: ["pola-harga-reversal", "pola-harga-lanjutan"],
+    },
+    {
       kind: "check",
       items: [
         { q: tx("Kapan double top dianggap selesai?", "When is a double top complete?"), a: tx("Setelah close di bawah neckline (low lembah).", "After a close below the neckline (the trough's low).") },

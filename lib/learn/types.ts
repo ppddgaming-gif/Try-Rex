@@ -64,6 +64,18 @@ export type Block =
    * computed here). `value` is the bar; `label` is printed as written.
    */
   | { kind: "bars"; title: Text; rows: { name: string; value: number; label: Text }[]; note?: Text }
+  /** A schematic shape from lib/learn/sketches.ts, always labelled as a drawing. */
+  | { kind: "sketch"; name: string }
+  /**
+   * Real charts from lib/learn/examples.json (built by
+   * scripts/build-learn-examples.mjs), by id. `captions` replaces the built
+   * caption where the handout's own words describe a dated chart.
+   */
+  | { kind: "example"; ids: string[]; captions?: Text[] }
+  /** One collapsed section per pattern, setup or signal, so a long gallery reads on a phone. */
+  | { kind: "accordion"; items: { title: Text; summary?: Text; blocks: Block[] }[] }
+  /** A link to Tebak Pattern for this level (optional practice, never scored). */
+  | { kind: "practice"; level: 2 | 4 }
 
 export type CaseItem = {
   scenario: Text
