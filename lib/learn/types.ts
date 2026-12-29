@@ -48,10 +48,30 @@ export type Block =
   /** A worked example ("CONTOH HITUNGAN"), one line per step, in mono. */
   | { kind: "calc"; title: Text; lines: Text[]; note?: Text }
   | { kind: "table"; head: Text[]; rows: Text[][]; note?: Text }
-  | { kind: "diagram"; name: "candle-anatomy" | "trend-shapes" | "risk-reward" | "leverage" | "pair-quote" | "sessions" }
+  | { kind: "diagram"; name: "candle-anatomy" | "trend-shapes" | "risk-reward" | "leverage" | "pair-quote" | "sessions" | "pending-orders" }
   | { kind: "chart"; pick: ChartPick; caption: Text }
   /** "Uji pemahaman": answer in your head, then reveal. Never scored. */
   | { kind: "check"; items: { q: Text; a: Text }[] }
+  /**
+   * "Kasus kecil": a short scenario, 3–4 choices, then the explanation. Can be
+   * skipped, saves nothing, never scores and never locks anything.
+   */
+  | { kind: "case"; items: CaseItem[] }
+  /** Links to other lessons that cover a topic in more depth, by slug. */
+  | { kind: "related"; text?: Text; slugs: string[] }
+  /**
+   * A horizontal bar chart of numbers quoted from the handout (never
+   * computed here). `value` is the bar; `label` is printed as written.
+   */
+  | { kind: "bars"; title: Text; rows: { name: string; value: number; label: Text }[]; note?: Text }
+
+export type CaseItem = {
+  scenario: Text
+  options: Text[]
+  /** Index into `options`. */
+  answer: number
+  explain: Text
+}
 
 export type Lesson = {
   slug: string
@@ -62,5 +82,8 @@ export type Lesson = {
   blocks: Block[]
   /** The handout(s) in "Materi Basic" this lesson is taken from. */
   material: string[]
+  /** Numbered as the handout numbers them, so "[2]" in the text points at the second. */
   sources: Source[]
+  /** The handout's closing remark under its source list ("Pembanding: …"), if any. */
+  sourcesNote?: Text
 }

@@ -1,6 +1,10 @@
 import type { Locale } from "@/lib/i18n/locale"
 import type { Lesson, LevelId, Text } from "@/lib/learn/types"
 import { baseQuote, bidAsk, currencyPairs, pipLot, sessions, whatIsForex } from "@/lib/learn/lessons/l1-basics"
+import { brokerTypes, legalBrokers } from "@/lib/learn/lessons/l1-brokers"
+import { orderTypes } from "@/lib/learn/lessons/l1-orders"
+import { majorCross, pairCharacter } from "@/lib/learn/lessons/l1-pairs"
+import { swap } from "@/lib/learn/lessons/l1-swap"
 import { bullishBearish, candlestick } from "@/lib/learn/lessons/l2-candlestick"
 import { marketStructure } from "@/lib/learn/lessons/l2-market-structure"
 import { supportResistance } from "@/lib/learn/lessons/l2-support-resistance"
@@ -42,10 +46,10 @@ export const LEVELS: Level[] = [
     id: 1,
     title: { id: "Dasar-dasar forex", en: "Forex basics" },
     description: {
-      id: "Apa itu forex, cara membaca pair, bid dan ask, pip dan lot, dan kapan pasar buka.",
-      en: "What forex is, how to read a pair, bid and ask, pips and lots, and when the market is open.",
+      id: "Apa itu forex, cara membaca pair, mayor dan cross, bid dan ask, pip dan lot, jam pasar, karakter 9 pair, jenis order, swap, dan cara memilih broker yang legal.",
+      en: "What forex is, reading a pair, majors and crosses, bid and ask, pips and lots, market hours, the 9 pairs' character, order types, swap, and choosing a legal broker.",
     },
-    lessons: [whatIsForex, currencyPairs, baseQuote, bidAsk, pipLot, sessions],
+    lessons: [whatIsForex, currencyPairs, baseQuote, majorCross, bidAsk, pipLot, sessions, pairCharacter, orderTypes, swap, brokerTypes, legalBrokers],
   },
   {
     id: 2,
