@@ -22,6 +22,10 @@ const TOOLS: { id: Tool; icon: React.ElementType }[] = [
   { id: "path", icon: Spline },
 ]
 
+
+/** The trading screen's indicators except MACD, which is a Demo Account tool only. */
+const SCENARIO_INDICATORS = INDICATORS.filter((id): id is Exclude<IndicatorId, "macd"> => id !== "macd")
+
 /**
  * A scenario's chart as on the trading screen: the same LiveChart, drawing
  * tools and indicators (one priceToY for candles, drawings and levels). Times
@@ -121,7 +125,7 @@ export function ScenarioDesk({
         <div role="group" aria-label={t("indicators")} className="flex items-center gap-0.5 rounded-xl bg-inset p-0.5 sm:ml-auto">
           <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wide text-faint">{t("indicators")}</span>
           <span aria-hidden="true" className="mr-0.5 h-6 w-px bg-border" />
-          {INDICATORS.map((id) => {
+          {SCENARIO_INDICATORS.map((id) => {
             const on = indicatorsOn.includes(id)
             return (
               <button

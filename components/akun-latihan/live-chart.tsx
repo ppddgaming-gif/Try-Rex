@@ -21,7 +21,7 @@ import {
   type ChartView,
   type Scale,
 } from "@/lib/live/geometry"
-import type { IndicatorId, Series } from "@/lib/live/indicators"
+import type { IndicatorId, Series, SeriesId } from "@/lib/live/indicators"
 import { measure } from "@/lib/live/measure"
 import { indexToTime, timeToIndex } from "@/lib/live/time"
 
@@ -34,11 +34,12 @@ export type ChartLevel = { kind: "entry" | "sl" | "tp"; price: number; label: st
 /** "select", a drawing kind (positions come as buy and sell), or the measure tool, which draws nothing that is kept. */
 export type Tool = "select" | Exclude<DrawingKind, "position"> | "position-buy" | "position-sell" | "measure"
 
-/** Each indicator's colour token and label. EMAs share the price scale; RSI has its own panel. */
+/** Each indicator's colour token and label. EMAs share the price scale; RSI and MACD have their own panels. */
 export const INDICATOR_STYLE: Record<IndicatorId, { color: string; label: string }> = {
   ema20: { color: "var(--ind-ema20)", label: "EMA 20" },
   ema50: { color: "var(--ind-ema50)", label: "EMA 50" },
   rsi14: { color: "var(--ind-rsi)", label: "RSI 14" },
+  macd: { color: "var(--ind-macd)", label: "MACD" },
 }
 
 /** The RSI panel's guide lines. */
@@ -67,7 +68,7 @@ type Props = {
   /** The open position's entry, SL and TP; placed with the candles' own scale. */
   levels?: ChartLevel[]
   /** The indicators switched on, one value per candle (aligned with `candles`). */
-  indicators?: Partial<Record<IndicatorId, Series>>
+  indicators?: Partial<Record<SeriesId, Series>>
   drawings: Drawing[]
   tool: Tool
   selected: string | null
@@ -170,7 +171,7 @@ export function LiveChart({
   const lo = Math.max(0, Math.floor(win.offset - 0.5))
   const hi = Math.min(candles.length - 1, Math.ceil(win.offset + win.span))
   const visible = useMemo(() => candles.slice(lo, hi + 1), [candles, lo, hi])
-  const { ema20, ema50, rsi14 } = indicators
+  const { ema20, ema50, rsi14, macd, macdSignal } = indicators
   // The price axis fits the EMA lines on screen too, so they are never cut off.
   const emaOnScreen = [ema20, ema50].flatMap((s) => (s ?? []).slice(lo, hi + 1).filter((v): v is number => v !== null))
   const frame = frameOf(visible.length ? visible : candles, [...levels.map((l) => l.price), ...emaOnScreen])
@@ -831,6 +832,124 @@ export function LiveChart({
         </p>
       </div>
     )}
+
+    {macd && macdSignal && size.w > 0 && (
+      <MacdPanel
+        macd={macd}
+        signal={macdSignal}
+        width={size.w}
+        span={win.span}
+        offset={win.offset}
+        lo={lo}
+        hi={hi}
+        hoverX={hover?.x ?? null}
+        index={readoutIndex}
+        digits={digits}
+        clipId={clipId}
+        aria={t("macdAria", { pair })}
+        signalLabel={t("macdSignal")}
+        histLabel={t("macdHist")}
+      />
+    )}
+    </div>
+  )
+}
+
+/**
+ * MACD 12, 26, 9 in its own panel under the chart: the MACD and signal lines
+ * and their difference as a histogram, around a zero line. Same width, span
+ * and offset as the chart, so its x is the chart's x; y is symmetric around
+ * zero and fits the values on screen. Neutral colours only: the histogram's
+ * sign is shown by its side of the zero line, not by green and red.
+ */
+function MacdPanel({
+  macd,
+  signal,
+  width,
+  span,
+  offset,
+  lo,
+  hi,
+  hoverX,
+  index,
+  digits,
+  clipId,
+  aria,
+  signalLabel,
+  histLabel,
+}: {
+  macd: Series
+  signal: Series
+  width: number
+  span: number
+  offset: number
+  lo: number
+  hi: number
+  hoverX: number | null
+  index: number
+  digits: number
+  clipId: string
+  aria: string
+  signalLabel: string
+  histLabel: string
+}) {
+  const H = CHART.MACD_HEIGHT
+  const hist: Series = macd.map((v, i) => (v === null || signal[i] == null ? null : v - signal[i]!))
+  let m = 0
+  for (const s of [macd, signal, hist]) for (let i = Math.max(0, lo); i <= Math.min(s.length - 1, hi); i++) if (s[i] !== null) m = Math.max(m, Math.abs(s[i]!))
+  // A flat or empty window still needs a range to draw in.
+  if (!(m > 0)) m = 1
+  const scale = makeScale(width, H, span, -m * 1.08, m * 1.08, offset, RSI_PAD)
+  const zero = scale.priceToY(0)
+  const bar = Math.max(1, scale.slot * 0.62)
+  const last = macd[macd.length - 1]
+  const at = (s: Series) => s[index] ?? null
+  const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(digits))
+  const bars: React.ReactNode[] = []
+  for (let i = Math.max(0, lo); i <= Math.min(hist.length - 1, hi); i++) {
+    const h = hist[i]
+    if (h === null) continue
+    const y = scale.priceToY(h)
+    bars.push(<rect key={i} x={scale.indexToX(i) - bar / 2} width={bar} y={Math.min(y, zero)} height={Math.max(0.5, Math.abs(y - zero))} fill="var(--ind-hist)" fillOpacity={h >= 0 ? 0.65 : 0.35} />)
+  }
+  return (
+    <div className="relative mt-1 border-t border-border" style={{ height: H }}>
+      <svg width={width} height={H} className="block" role="img" aria-label={aria}>
+        <defs>
+          <clipPath id={`macd-${clipId}`}>
+            <rect x={0} y={0} width={scale.plotW} height={H} />
+          </clipPath>
+        </defs>
+        <line x1={0} x2={scale.plotW} y1={zero} y2={zero} stroke="var(--muted-foreground)" strokeOpacity={0.45} strokeDasharray="3 4" />
+        <text x={scale.plotW + 6} y={zero + 4} fontSize={11} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">
+          0
+        </text>
+        <line x1={scale.plotW} x2={scale.plotW} y1={0} y2={H} stroke="var(--border)" />
+        <g clipPath={`url(#macd-${clipId})`} pointerEvents="none">
+          {bars}
+          <path d={seriesPath(signal, scale, lo, hi)} fill="none" stroke="var(--ind-signal)" strokeWidth={1.5} strokeLinejoin="round" />
+          <path d={seriesPath(macd, scale, lo, hi)} fill="none" stroke="var(--ind-macd)" strokeWidth={1.5} strokeLinejoin="round" />
+        </g>
+        {/* The latest MACD value on the axis, like the last price. */}
+        {last != null && (
+          <g>
+            <rect x={scale.plotW} y={scale.priceToY(last) - 9} width={RSI_PAD.right} height={18} fill="var(--ind-macd)" />
+            <text x={scale.plotW + 6} y={scale.priceToY(last) + 4} fontSize={11} fill="var(--background)" fontFamily="var(--font-mono)">
+              {last.toFixed(digits)}
+            </text>
+          </g>
+        )}
+        {hoverX !== null && <line x1={hoverX} x2={hoverX} y1={0} y2={H} stroke="var(--muted-foreground)" strokeDasharray="3 3" pointerEvents="none" />}
+      </svg>
+      <p className="pointer-events-none absolute left-2 top-1 flex flex-wrap gap-x-3 rounded-md bg-background/70 px-2 py-0.5 font-mono text-[11px] tabular-nums">
+        <span style={{ color: "var(--ind-macd)" }}>MACD 12 26 9 {fmt(at(macd))}</span>
+        <span style={{ color: "var(--ind-signal)" }}>
+          {signalLabel} {fmt(at(signal))}
+        </span>
+        <span style={{ color: "var(--ind-hist)" }}>
+          {histLabel} {fmt(at(hist))}
+        </span>
+      </p>
     </div>
   )
 }

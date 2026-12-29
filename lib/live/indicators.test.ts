@@ -7,6 +7,7 @@ import {
   indicatorNext,
   indicatorPeek,
   indicatorStart,
+  macd,
   rsi,
   rsiOf,
 } from "@/lib/live/indicators"
@@ -85,7 +86,54 @@ describe("rsi", () => {
   })
 })
 
+/** MACD written the long way: EMA 12 − EMA 26, and the EMA 9 of the MACD values that exist. */
+function macdReference(closes: number[]) {
+  const fast = emaReference(closes, 12)
+  const slow = emaReference(closes, 26)
+  const line = closes.map((_, i) => (fast[i] === null || slow[i] === null ? null : fast[i]! - slow[i]!))
+  const first = line.findIndex((v) => v !== null)
+  const signal: (number | null)[] = closes.map(() => null)
+  if (first >= 0) emaReference(line.slice(first) as number[], 9).forEach((v, k) => (signal[first + k] = v))
+  return { line, signal }
+}
+
+describe("macd", () => {
+  it("matches the reference, first MACD at index 25 and first signal at 33", () => {
+    const got = macd(EURUSD)
+    const want = macdReference(EURUSD)
+    expect(got.macd.slice(0, 25).every((v) => v === null)).toBe(true)
+    expect(got.macd[25]).not.toBeNull()
+    expect(got.macdSignal.slice(0, 33).every((v) => v === null)).toBe(true)
+    expect(got.macdSignal[33]).not.toBeNull()
+    got.macd.forEach((v, i) => (want.line[i] === null ? expect(v).toBeNull() : expect(v).toBeCloseTo(want.line[i]!, 14)))
+    got.macdSignal.forEach((v, i) => (want.signal[i] === null ? expect(v).toBeNull() : expect(v).toBeCloseTo(want.signal[i]!, 14)))
+  })
+
+  it.each([
+    { name: "a flat price", closes: Array.from({ length: 40 }, () => 1.25), line: 0, signal: 0 },
+    { name: "too few closes", closes: [1, 2, 3], line: null, signal: null },
+  ])("$name", ({ closes, line, signal }) => {
+    const got = macd(closes)
+    expect(got.macd[closes.length - 1]).toBe(line)
+    expect(got.macdSignal[closes.length - 1]).toBe(signal)
+  })
+
+  it("is above zero in a steady rise and below it in a steady fall", () => {
+    const up = Array.from({ length: 60 }, (_, i) => 1 + i * 0.001)
+    const down = up.map((c) => 2 - c)
+    expect(macd(up).macd[59]).toBeGreaterThan(0)
+    expect(macd(down).macd[59]).toBeLessThan(0)
+  })
+})
+
 describe("scale", () => {
+  it("a JPY-scale price gives MACD × 100, with no special case", () => {
+    const m = macd(EURUSD)
+    const j = macd(USDJPY)
+    j.macd.forEach((v, i) => (v === null ? expect(m.macd[i]).toBeNull() : expect(v).toBeCloseTo(m.macd[i]! * 100, 9)))
+    j.macdSignal.forEach((v, i) => (v === null ? expect(m.macdSignal[i]).toBeNull() : expect(v).toBeCloseTo(m.macdSignal[i]! * 100, 9)))
+  })
+
   it("a JPY-scale price gives EMA × 100 and the same RSI, with no special case", () => {
     const e = ema(EURUSD, 20)
     ema(USDJPY, 20).forEach((v, i) => (v === null ? expect(e[i]).toBeNull() : expect(v).toBeCloseTo(e[i]! * 100, 9)))
@@ -98,17 +146,20 @@ describe("no look-ahead", () => {
   it("a candle's values never change when later candles arrive", () => {
     const before = chartIndicators(EURUSD.slice(0, 80), null, 80)
     const after = chartIndicators(EURUSD, null, EURUSD.length)
-    for (const id of ["ema20", "ema50", "rsi14"] as const) expect(after[id].slice(0, 80)).toEqual(before[id])
+    for (const id of ["ema20", "ema50", "rsi14", "macd", "macdSignal"] as const) expect(after[id].slice(0, 80)).toEqual(before[id])
   })
 
   it("stepping one candle at a time equals the whole series", () => {
     let s = indicatorStart()
     const e20 = ema(EURUSD, 20)
     const r14 = rsi(EURUSD, 14)
+    const m = macd(EURUSD)
     EURUSD.forEach((c, i) => {
       s = indicatorNext(s, c)
       expect(s.ema20.value).toBe(e20[i])
       expect(s.rsi14.value).toBe(r14[i])
+      expect(s.macd.value).toBe(m.macd[i])
+      expect(s.macd.signal.value).toBe(m.macdSignal[i])
     })
   })
 
@@ -123,6 +174,8 @@ describe("no look-ahead", () => {
     expect(peek.ema20).toBe(closed.ema20[60])
     expect(peek.ema50).toBe(closed.ema50[60])
     expect(peek.rsi14).toBe(closed.rsi14[60])
+    expect(peek.macd).toBe(closed.macd[60])
+    expect(peek.macdSignal).toBe(closed.macdSignal[60])
     // A different running price changes only the forming value.
     expect(indicatorPeek(s, 1.0).ema20).not.toBe(peek.ema20)
   })
@@ -142,12 +195,13 @@ describe("chartIndicators", () => {
   ])("$name", ({ closes, shown, forming, warmup, length }) => {
     const out = chartIndicators(EURUSD.slice(0, closes), forming, shown)
     expect(out.warmup).toBe(warmup)
-    for (const id of ["ema20", "ema50", "rsi14"] as const) expect(out[id]).toHaveLength(length)
+    for (const id of ["ema20", "ema50", "rsi14", "macd", "macdSignal"] as const) expect(out[id]).toHaveLength(length)
   })
 
   it("the shown values are computed with the warm-up, not from the first shown candle", () => {
     const out = chartIndicators(EURUSD, null, 40)
     expect(out.ema50[0]).toBe(ema(EURUSD, 50)[80])
     expect(out.ema50[0]).not.toBeNull()
+    expect(out.macdSignal[0]).toBe(macd(EURUSD).macdSignal[80])
   })
 })

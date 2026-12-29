@@ -41,7 +41,7 @@ import type { DemoView } from "@/lib/demo/view"
 import { CHART, DRAWINGS, LIVE, LIVE_PAIRS, TIMEFRAMES, type LivePair, type Timeframe } from "@/lib/live/config"
 import { shiftDrawing, type Drawing } from "@/lib/live/drawings"
 import { emptyPast, mergeChart, oldestTime, prependPast, rollPast, type Past } from "@/lib/live/history"
-import { INDICATORS, type ChartIndicators, type IndicatorId, type Series } from "@/lib/live/indicators"
+import { INDICATORS, seriesOf, type ChartIndicators, type Series, type SeriesId } from "@/lib/live/indicators"
 import { toggleIndicator, useIndicators } from "@/lib/live/use-indicators"
 import type { Locale } from "@/lib/i18n/locale"
 import { addServerXp } from "@/lib/progress/use-progress"
@@ -148,9 +148,9 @@ export function TradingDesk({
   const olderLeft = !desk.past.done && desk.past.bars.length + (chart?.candles.length ?? 0) < CHART.HISTORY_MAX
   const indicatorsOn = useIndicators()
   const indicators = useMemo(() => {
-    const out: Partial<Record<IndicatorId, Series>> = {}
+    const out: Partial<Record<SeriesId, Series>> = {}
     // Only a series that lines up with the candles is drawn.
-    for (const id of indicatorsOn) if (merged?.indicators[id]?.length === candles.length) out[id] = merged.indicators[id]
+    for (const id of indicatorsOn.flatMap(seriesOf)) if (merged?.indicators[id]?.length === candles.length) out[id] = merged.indicators[id]
     return out
   }, [indicatorsOn, merged, candles.length])
   const position = view.open[0] ?? null

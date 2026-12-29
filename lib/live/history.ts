@@ -1,5 +1,5 @@
 import { toMarket } from "@/lib/live/clock"
-import { INDICATORS, type IndicatorId, type Series } from "@/lib/live/indicators"
+import { SERIES, type Series, type SeriesId } from "@/lib/live/indicators"
 
 // Older candles on the trading screen. Every poll sends the latest
 // CHART.BARS candles; the browser keeps the ones that have scrolled out of
@@ -12,7 +12,7 @@ import { INDICATORS, type IndicatorId, type Series } from "@/lib/live/indicators
 // candles: the browser sees the mismatch and starts over. Pure and client-safe.
 
 /** A closed candle the browser keeps: its open time `T` on the market clock, and its indicator values. */
-export type PastBar = { T: number; o: number; h: number; l: number; c: number } & Record<IndicatorId, number | null>
+export type PastBar = { T: number; o: number; h: number; l: number; c: number } & Record<SeriesId, number | null>
 
 export type Past = {
   /** "pair|timeframe": a kept candle only belongs to its own chart. */
@@ -39,7 +39,7 @@ export type ChartPart = {
   anchor: number
   candles: Rel[]
   forming?: Rel | null
-  indicators: Record<IndicatorId, Series>
+  indicators: Record<SeriesId, Series>
 }
 
 /** The closed candles of a chart, kept form. */
@@ -47,7 +47,7 @@ function closedBars(part: ChartPart): PastBar[] {
   const now = toMarket(part.anchor)
   return part.candles.map((c, i) => {
     const bar = { T: now + c.t, o: c.o, h: c.h, l: c.l, c: c.c } as PastBar
-    for (const id of INDICATORS) bar[id] = part.indicators[id]?.[i] ?? null
+    for (const id of SERIES) bar[id] = part.indicators[id]?.[i] ?? null
     return bar
   })
 }
@@ -96,7 +96,7 @@ export function prependPast(past: Past, key: string, part: ChartPart, before: nu
 }
 
 /** The chart as drawn: kept candles, then the poll's closed candles and the forming one, all relative to the poll's anchor. */
-export function mergeChart(past: Past, part: ChartPart): { candles: Rel[]; indicators: Record<IndicatorId, Series> } {
+export function mergeChart(past: Past, part: ChartPart): { candles: Rel[]; indicators: Record<SeriesId, Series> } {
   const now = toMarket(part.anchor)
   const first = part.candles.length ? now + part.candles[0].t : Infinity
   const kept = past.bars.filter((b) => b.T < first)
@@ -105,7 +105,7 @@ export function mergeChart(past: Past, part: ChartPart): { candles: Rel[]; indic
     ...part.candles,
     ...(part.forming ? [part.forming] : []),
   ]
-  const indicators = {} as Record<IndicatorId, Series>
-  for (const id of INDICATORS) indicators[id] = [...kept.map((b) => b[id]), ...(part.indicators[id] ?? [])]
+  const indicators = {} as Record<SeriesId, Series>
+  for (const id of SERIES) indicators[id] = [...kept.map((b) => b[id]), ...(part.indicators[id] ?? [])]
   return { candles, indicators }
 }

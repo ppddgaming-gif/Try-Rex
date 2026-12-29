@@ -20,7 +20,7 @@ function poll(anchor: number, n: number, salt = 0): ChartPart {
   const start = anchor - n * STEP
   const candles = Array.from({ length: n }, (_, i) => ({ t: start + i * STEP - anchor, ...candleAt(start + i * STEP, salt) }))
   const series = (k: number) => Array.from({ length: n + 1 }, (_, i) => (start + i * STEP) / STEP + k)
-  return { anchor, candles, forming: { t: 0, ...candleAt(anchor, salt) }, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14) } }
+  return { anchor, candles, forming: { t: 0, ...candleAt(anchor, salt) }, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14), macd: series(0.012), macdSignal: series(0.009) } }
 }
 
 /** A history batch: `n` candles ending right before market time `before` (what oldestTime gives). */
@@ -28,7 +28,7 @@ function batch(anchor: number, before: number, n: number, done = false): ChartPa
   const start = before - n * STEP
   const candles = Array.from({ length: n }, (_, i) => ({ t: start + i * STEP - toMarket(anchor), ...candleAt(start + i * STEP) }))
   const series = (k: number) => Array.from({ length: n }, (_, i) => (start + i * STEP) / STEP + k)
-  return { anchor, candles, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14) }, done }
+  return { anchor, candles, indicators: { ema20: series(0.2), ema50: series(0.5), rsi14: series(0.14), macd: series(0.012), macdSignal: series(0.009) }, done }
 }
 
 const realTimes = (part: ChartPart, past = emptyPast(KEY)) => mergeChart(past, part).candles.map((c) => c.t + part.anchor)
@@ -84,7 +84,7 @@ describe("history batches", () => {
     expect(past.done).toBe(false)
     const merged = mergeChart(past, now)
     expect(merged.candles).toHaveLength(240 + 240 + 1)
-    for (const id of ["ema20", "ema50", "rsi14"] as const) expect(merged.indicators[id]).toHaveLength(merged.candles.length)
+    for (const id of ["ema20", "ema50", "rsi14", "macd", "macdSignal"] as const) expect(merged.indicators[id]).toHaveLength(merged.candles.length)
     // Contiguous: every candle one step after the one before it.
     const times = merged.candles.map((c) => c.t)
     expect(times.every((t, i) => i === 0 || t - times[i - 1] === STEP)).toBe(true)

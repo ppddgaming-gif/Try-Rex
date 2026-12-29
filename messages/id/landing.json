@@ -133,7 +133,7 @@
       "title": "Praktik dengan aturan, bukan dengan feeling",
       "body": "Setelah {sessions} sesi Trading Game, kamu bisa membuka akun demo dengan saldo virtual ${balance}.",
       "points": {
-        "1": "Chart berjalan mengikuti jam sungguhan di {livePairs} pair dan {timeframes} timeframe, lengkap dengan EMA 20, EMA 50, RSI 14, dan alat gambar.",
+        "1": "Chart berjalan mengikuti jam sungguhan di {livePairs} pair dan {timeframes} timeframe, lengkap dengan EMA 20, EMA 50, RSI 14, MACD, dan alat gambar.",
         "2": "Setiap order wajib punya stop loss dan take profit, dan kalkulator menunjukkan risikonya sebelum kamu masuk.",
         "3": "Setiap trade dinilai dengan {checks} cek Disiplin dan dicatat di jurnal.",
         "4": "Stage berikutnya terbuka saat disiplinmu konsisten, bukan saat akunmu untung."

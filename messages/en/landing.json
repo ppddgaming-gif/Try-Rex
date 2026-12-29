@@ -133,7 +133,7 @@
       "title": "Practice with rules, not gut feeling",
       "body": "After {sessions, plural, one {# Trading Game session} other {# Trading Game sessions}}, you can open a demo account with a virtual ${balance} balance.",
       "points": {
-        "1": "The chart runs on real time across {livePairs, plural, one {# pair} other {# pairs}} and {timeframes, plural, one {# timeframe} other {# timeframes}}, with EMA 20, EMA 50, RSI 14 and drawing tools.",
+        "1": "The chart runs on real time across {livePairs, plural, one {# pair} other {# pairs}} and {timeframes, plural, one {# timeframe} other {# timeframes}}, with EMA 20, EMA 50, RSI 14, MACD and drawing tools.",
         "2": "Every order needs a stop loss and a take profit, and the calculator shows the risk before you enter.",
         "3": "Every trade is scored on {checks} Disiplin checks and recorded in the journal.",
         "4": "The next stage opens when your discipline is consistent, not when your account is up."
