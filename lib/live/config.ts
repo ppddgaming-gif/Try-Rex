@@ -74,6 +74,8 @@ export const CHART = {
   RSI_HEIGHT: 120,
   /** Height of the MACD panel under the chart, in pixels. */
   MACD_HEIGHT: 120,
+  /** Fullscreen: each of those panels takes this share of the height, so the prices keep more than half even with both. */
+  FILL_PANEL_SHARE: 0.24,
 } as const
 
 export const DRAWINGS = {

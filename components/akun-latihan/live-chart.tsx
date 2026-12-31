@@ -94,8 +94,10 @@ type Props = {
   positionSize?: number
   /** The colour new rectangles and retracements get. */
   drawColor?: DrawColor
-  /** Fullscreen: the chart grows with the window instead of its fixed heights. */
-  tall?: boolean
+  /** Fullscreen: chart and panels fill the parent's height instead of their fixed ones, MACD above RSI. */
+  fill?: boolean
+  /** Fullscreen: what floats at the chart's top left, above the readout. */
+  header?: React.ReactNode
 }
 
 type Draft =
@@ -139,12 +141,16 @@ export function LiveChart({
   marker,
   positionSize = 1.5,
   drawColor = "amber",
-  tall = false,
+  fill = false,
+  header,
 }: Props) {
   const t = useTranslations("demo.ui.desk")
+  const root = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const clipId = useId()
   const [size, setSize] = useState({ w: 0, h: 0 })
+  // Chart and panels together: what the panels share out when they fill.
+  const [total, setTotal] = useState(0)
   const [draft, setDraft] = useState<Draft | null>(null)
   // A new tool or chart drops an unfinished drawing (reset during render, React's pattern for this).
   const defaultView: ChartView = { span: CHART.DEFAULT_VISIBLE + CHART.RIGHT_SLOTS, offset: null }
@@ -174,10 +180,15 @@ export function LiveChart({
   const touch = useRef(false)
 
   useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
-    ro.observe(el)
+    if (!box.current || !root.current) return
+    const ro = new ResizeObserver((entries) => {
+      for (const { target, contentRect: r } of entries) {
+        if (target === box.current) setSize({ w: r.width, h: r.height })
+        else setTotal(r.height)
+      }
+    })
+    ro.observe(box.current)
+    ro.observe(root.current)
     return () => ro.disconnect()
   }, [])
 
@@ -194,7 +205,9 @@ export function LiveChart({
   const frame = frameOf(visible.length ? visible : candles, [...levels.map((l) => l.price), ...emaOnScreen])
   const scale: Scale = makeScale(size.w || 1, size.h || 1, win.span, frame.min, frame.max, win.offset)
   // The RSI panel: same width, span and offset, so its x is the chart's x; y is 0–100.
-  const rsiScale: Scale = makeScale(size.w || 1, CHART.RSI_HEIGHT, win.span, 0, 100, win.offset, RSI_PAD)
+  const rsiHeight = fill ? Math.round(total * CHART.FILL_PANEL_SHARE) : CHART.RSI_HEIGHT
+  const macdHeight = fill ? rsiHeight : CHART.MACD_HEIGHT
+  const rsiScale: Scale = makeScale(size.w || 1, rsiHeight, win.span, 0, 100, win.offset, RSI_PAD)
   // A pan in progress (one finger or the mouse on empty chart), and the fingers on the chart for a pinch.
   const pan = useRef<{ x: number; base: ChartView } | null>(null)
   const fingers = useRef(new Map<number, { x: number; y: number }>())
@@ -521,8 +534,8 @@ export function LiveChart({
   const body = Math.max(1, scale.slot * 0.62)
 
   return (
-    <div>
-    <div className="relative">
+    <div ref={root} className={fill ? "flex h-full flex-col" : undefined}>
+    <div className={fill ? "relative min-h-0 flex-1" : "relative"}>
       <div
         ref={box}
         onPointerDown={onPointerDown}
@@ -536,11 +549,9 @@ export function LiveChart({
         onDoubleClick={() => draft?.mode === "path" && finishPath(draft.points.slice(0, -1))}
         className={[
           "relative w-full touch-none select-none overflow-hidden",
-          // Fullscreen: the window's height less the desk's rows (more of them wrap on phones) and the indicator panels.
-          tall ? "h-[max(300px,calc(100dvh-24rem-var(--panels)))] sm:h-[max(320px,calc(100dvh-18rem-var(--panels)))] lg:h-[max(320px,calc(100dvh-15rem-var(--panels)))]" : "h-[320px] sm:h-[420px] lg:h-[460px]",
+          fill ? "h-full" : "h-[320px] sm:h-[420px] lg:h-[460px]",
           tool === "select" ? "cursor-default" : "cursor-crosshair",
         ].join(" ")}
-        style={tall ? ({ "--panels": `${(rsi14 ? CHART.RSI_HEIGHT + 4 : 0) + (macd && macdSignal ? CHART.MACD_HEIGHT + 4 : 0)}px` } as React.CSSProperties) : undefined}
       >
         {size.w > 0 && candles.length > 0 && (
           <svg width={size.w} height={size.h} className="block" role="img" aria-label={t("chartAria", { pair })}>
@@ -750,6 +761,7 @@ export function LiveChart({
       {/* Readout: the candle under the crosshair, or the last one. Weekday and hour only. */}
       {readout && (
         <div className="pointer-events-none absolute left-2 top-1 flex flex-col items-start gap-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+          {header}
           <p className="rounded-md bg-background/70 px-2 py-0.5">
             {timeLabel(readout.t)} · O {fmt(readout.o)} H {fmt(readout.h)} L {fmt(readout.l)} C {fmt(readout.c)}
           </p>
@@ -797,11 +809,11 @@ export function LiveChart({
 
     {/* RSI 14 in its own panel: 0–100, guides at 30, 50 and 70, candles under the chart's. */}
     {rsi14 && size.w > 0 && (
-      <div className="relative mt-1 border-t border-border" style={{ height: CHART.RSI_HEIGHT }}>
-        <svg width={size.w} height={CHART.RSI_HEIGHT} className="block" role="img" aria-label={t("rsiAria", { pair })}>
+      <div className={["relative mt-1 shrink-0 border-t border-border", fill ? "order-last" : ""].join(" ")} style={{ height: rsiHeight }}>
+        <svg width={size.w} height={rsiHeight} className="block" role="img" aria-label={t("rsiAria", { pair })}>
           <defs>
             <clipPath id={`rsi-${clipId}`}>
-              <rect x={0} y={0} width={rsiScale.plotW} height={CHART.RSI_HEIGHT} />
+              <rect x={0} y={0} width={rsiScale.plotW} height={rsiHeight} />
             </clipPath>
           </defs>
           <rect
@@ -828,7 +840,7 @@ export function LiveChart({
               </text>
             </g>
           ))}
-          <line x1={rsiScale.plotW} x2={rsiScale.plotW} y1={0} y2={CHART.RSI_HEIGHT} stroke="var(--border)" />
+          <line x1={rsiScale.plotW} x2={rsiScale.plotW} y1={0} y2={rsiHeight} stroke="var(--border)" />
           <path
             d={seriesPath(rsi14, rsiScale, lo, hi)}
             clipPath={`url(#rsi-${clipId})`}
@@ -846,7 +858,7 @@ export function LiveChart({
               </text>
             </g>
           )}
-          {hover && <line x1={hover.x} x2={hover.x} y1={0} y2={CHART.RSI_HEIGHT} stroke="var(--muted-foreground)" strokeDasharray="3 3" pointerEvents="none" />}
+          {hover && <line x1={hover.x} x2={hover.x} y1={0} y2={rsiHeight} stroke="var(--muted-foreground)" strokeDasharray="3 3" pointerEvents="none" />}
         </svg>
         <p
           className="pointer-events-none absolute left-2 top-1 rounded-md bg-background/70 px-2 py-0.5 font-mono text-[11px] tabular-nums"
@@ -862,6 +874,7 @@ export function LiveChart({
         macd={macd}
         signal={macdSignal}
         width={size.w}
+        height={macdHeight}
         span={win.span}
         offset={win.offset}
         lo={lo}
@@ -890,6 +903,7 @@ function MacdPanel({
   macd,
   signal,
   width,
+  height: H,
   span,
   offset,
   lo,
@@ -905,6 +919,7 @@ function MacdPanel({
   macd: Series
   signal: Series
   width: number
+  height: number
   span: number
   offset: number
   lo: number
@@ -917,7 +932,6 @@ function MacdPanel({
   signalLabel: string
   histLabel: string
 }) {
-  const H = CHART.MACD_HEIGHT
   const hist: Series = macd.map((v, i) => (v === null || signal[i] == null ? null : v - signal[i]!))
   let m = 0
   for (const s of [macd, signal, hist]) for (let i = Math.max(0, lo); i <= Math.min(s.length - 1, hi); i++) if (s[i] !== null) m = Math.max(m, Math.abs(s[i]!))
@@ -937,7 +951,7 @@ function MacdPanel({
     bars.push(<rect key={i} x={scale.indexToX(i) - bar / 2} width={bar} y={Math.min(y, zero)} height={Math.max(0.5, Math.abs(y - zero))} fill="var(--ind-hist)" fillOpacity={h >= 0 ? 0.65 : 0.35} />)
   }
   return (
-    <div className="relative mt-1 border-t border-border" style={{ height: H }}>
+    <div className="relative mt-1 shrink-0 border-t border-border" style={{ height: H }}>
       <svg width={width} height={H} className="block" role="img" aria-label={aria}>
         <defs>
           <clipPath id={`macd-${clipId}`}>
