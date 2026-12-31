@@ -424,9 +424,11 @@ p {
   }
 }
 
-/* Plays once when the element mounts. Stagger siblings with --enter-delay. */
+/* Plays once when the element mounts. Stagger siblings with --enter-delay.
+   Fill is `backwards`, not `both`: a transform kept after the end would trap
+   position: fixed children (the trading desk's fullscreen). */
 .enter {
-  animation: fade-up 0.8s var(--ease-out-expo) both;
+  animation: fade-up 0.8s var(--ease-out-expo) backwards;
   animation-delay: var(--enter-delay, 0ms);
 }
 

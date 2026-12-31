@@ -576,6 +576,8 @@
       "noDataShort": "belum ada data",
       "fullscreen": "Layar penuh",
       "exitFullscreen": "Keluar dari layar penuh",
+      "dismiss": "Tutup pesan",
+      "spreadPips": "Spread {pips} pip",
       "color": "Warna gambar",
       "colors": {
         "amber": "Amber",

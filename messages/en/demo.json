@@ -576,6 +576,8 @@
       "noDataShort": "no data yet",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
+      "dismiss": "Dismiss message",
+      "spreadPips": "Spread {pips} pips",
       "color": "Drawing colour",
       "colors": {
         "amber": "Amber",

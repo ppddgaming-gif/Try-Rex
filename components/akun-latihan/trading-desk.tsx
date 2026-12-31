@@ -24,8 +24,10 @@ import {
   Square,
   Trash2,
   Undo2,
+  X,
 } from "lucide-react"
 import { AccountPanel, StageCard } from "@/components/akun-latihan/account-panel"
+import { FullHud } from "@/components/akun-latihan/full-hud"
 import { FirstTradeGuide, type GuideProgress } from "@/components/akun-latihan/first-trade-guide"
 import { DRAW_COLOR_VAR, INDICATOR_STYLE, LiveChart, takesColor, type ChartCandle, type ChartLevel, type Tool } from "@/components/akun-latihan/live-chart"
 import { OpenTrades } from "@/components/akun-latihan/open-trades"
@@ -85,6 +87,7 @@ const TOOLS: { id: Tool; icon: React.ElementType }[] = [
 ]
 
 const pad2 = (n: number) => String(n).padStart(2, "0")
+const mmss = (s: number) => `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`
 
 /**
  * The live trading screen. The chart runs on real time: it asks the server
@@ -481,20 +484,61 @@ export function TradingDesk({
     reviewed: view.closed.some((c) => c.review !== null),
   }
 
+  /** Fullscreen hides what isn't the chart or the order, still mounted so nothing typed in it is lost. */
+  const rest = full ? "hidden" : "contents"
+  const panelOpen = full && side !== null && !position
+  const hud = full && (
+    <FullHud
+      quote={quote}
+      open={open}
+      countdown={left !== null ? mmss(left) : null}
+      opensIn={opensIn !== null ? duration(opensIn) : null}
+      side={side}
+      disabled={!market || position !== null || busy || bust}
+      onSide={openPanel}
+      position={position}
+      busy={busy}
+      onClose={(id) => void call("close", { trade: id })}
+    />
+  )
+  // Colours, for a rectangle or retracement being drawn or selected. Fullscreen floats them, so the chart keeps its height.
+  const colorPicker = (takesColor(tool) || (selectedDrawing && takesColor(selectedDrawing.kind))) && (
+    <div role="radiogroup" aria-label={t("color")} className={["flex items-center gap-0.5 rounded-xl bg-inset p-0.5", full ? "absolute right-[72px] top-2 z-10 flex-col border border-border lg:flex-row" : ""].join(" ")}>
+      {DRAW_COLORS.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={activeColor === c}
+          onClick={() => pickColor(c)}
+          aria-label={t(`colors.${c}`)}
+          title={t(`colors.${c}`)}
+          className={["flex h-11 w-11 items-center justify-center rounded-lg transition-colors", activeColor === c ? "bg-muted ring-1 ring-inset ring-foreground/40" : "hover:bg-muted"].join(" ")}
+        >
+          <span aria-hidden="true" className="h-4 w-4 rounded-full" style={{ background: DRAW_COLOR_VAR[c] }} />
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="flex flex-col gap-4">
       <TutorialVideo seen={videoSeen} />
 
       <div
-        className={[
-          "flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start",
-          full ? "fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-background p-2 sm:p-3" : "",
-        ].join(" ")}
+        className={
+          // Fullscreen: a grid of toolbar, messages, and the chart with the order panel beside it. The
+          // wrappers below become `contents`, so the same elements stay mounted (zoom, drawings, drafts).
+          full
+            ? "fixed inset-x-0 top-0 z-[45] grid h-dvh grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]"
+            : "flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start"
+        }
       >
-        <div className="flex min-w-0 flex-col gap-4">
-          <section aria-label={t("chartLabel")} className="glass-card rounded-2xl p-3 sm:p-4">
-            {/* Pair, timeframe and tools */}
-            <div className="flex flex-wrap items-center gap-2">
+        <div className={full ? "contents" : "flex min-w-0 flex-col gap-4"}>
+          <section aria-label={t("chartLabel")} className={full ? "contents" : "glass-card rounded-2xl p-3 sm:p-4"}>
+            {/* Pair, timeframe and tools. Fullscreen: one row, scrolled sideways where it doesn't fit. */}
+            <div className={full ? "col-span-full overflow-x-auto overscroll-x-contain border-b border-border [scrollbar-width:thin]" : undefined}>
+            <div className={full ? "flex w-max min-w-full items-center gap-2 px-2 py-1" : "flex flex-wrap items-center gap-2"}>
               {/* A native select: the phone's own picker, like the time zone setting. */}
               <label className="sr-only" htmlFor="desk-pair">
                 {t("pairs")}
@@ -505,7 +549,7 @@ export function TradingDesk({
                   value={desk.pair}
                   disabled={loading}
                   onChange={(e) => load(e.target.value as LivePair, desk.timeframe)}
-                  className="min-h-11 appearance-none rounded-xl border border-primary bg-primary/15 py-2 pl-3 pr-9 font-mono text-sm font-semibold text-primary transition-colors disabled:opacity-60"
+                  className={["min-h-11 appearance-none rounded-xl border border-primary bg-primary/15 py-2 pl-3 pr-9 font-mono text-sm font-semibold text-primary transition-colors disabled:opacity-60", full ? "w-[108px] overflow-hidden text-ellipsis" : ""].join(" ")}
                 >
                   {LIVE_PAIRS.map((p) => (
                     <option key={p} value={p} disabled={!available.includes(p)}>
@@ -537,7 +581,7 @@ export function TradingDesk({
               </div>
               {loading && <LoaderCircle className="h-4 w-4 animate-spin text-muted-foreground" aria-label={t("loading")} />}
 
-              <div role="toolbar" aria-label={t("tools")} className="flex flex-wrap items-center gap-0.5 rounded-xl bg-inset p-0.5 sm:ml-auto">
+              <div role="toolbar" aria-label={t("tools")} className={["flex items-center gap-0.5 rounded-xl bg-inset p-0.5", full ? "ml-auto" : "flex-wrap sm:ml-auto"].join(" ")}>
                 {TOOLS.map(({ id, icon: Icon }) => (
                   <button
                     key={id}
@@ -564,43 +608,41 @@ export function TradingDesk({
                 <button type="button" onClick={() => setConfirmClear(true)} disabled={desk.drawings.length === 0} aria-label={t("clear")} title={t("clear")} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-35">
                   <Eraser className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
+                {!full && (
+                  <>
+                    <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
+                    <button
+                      type="button"
+                      onClick={() => void enterFull()}
+                      aria-label={t("fullscreen")}
+                      title={t("fullscreen")}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+                    >
+                      <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </div>
+              {/* Sticky: the way out stays in reach however far the row is scrolled (phones have no Escape). */}
+              {full && (
                 <button
                   type="button"
-                  onClick={() => (full ? exitFull() : void enterFull())}
-                  aria-pressed={full}
-                  aria-label={t(full ? "exitFullscreen" : "fullscreen")}
-                  title={t(full ? "exitFullscreen" : "fullscreen")}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+                  autoFocus
+                  onClick={exitFull}
+                  aria-label={t("exitFullscreen")}
+                  title={t("exitFullscreen")}
+                  className="sticky inset-x-0 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary! bg-inset text-primary"
                 >
-                  {full ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </div>
-
-              {/* Colours, for a rectangle or retracement being drawn or selected. */}
-              {(takesColor(tool) || (selectedDrawing && takesColor(selectedDrawing.kind))) && (
-                <div role="radiogroup" aria-label={t("color")} className="flex items-center gap-0.5 rounded-xl bg-inset p-0.5">
-                  {DRAW_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={activeColor === c}
-                      onClick={() => pickColor(c)}
-                      aria-label={t(`colors.${c}`)}
-                      title={t(`colors.${c}`)}
-                      className={["flex h-11 w-11 items-center justify-center rounded-lg transition-colors", activeColor === c ? "bg-muted ring-1 ring-inset ring-foreground/40" : "hover:bg-muted"].join(" ")}
-                    >
-                      <span aria-hidden="true" className="h-4 w-4 rounded-full" style={{ background: DRAW_COLOR_VAR[c] }} />
-                    </button>
-                  ))}
-                </div>
               )}
 
+              {!full && colorPicker}
+
               {/* Indicators: their own group after the drawing tools. */}
-              <div role="group" aria-label={t("indicators")} className="flex items-center gap-0.5 rounded-xl bg-inset p-0.5">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wide text-faint">{t("indicators")}</span>
-                <span aria-hidden="true" className="mr-0.5 h-6 w-px bg-border" />
+              <div role="group" aria-label={t("indicators")} className={["flex items-center gap-0.5 rounded-xl bg-inset p-0.5", full ? "ml-auto" : ""].join(" ")}>
+                <span className={["px-1.5 text-[10px] font-semibold uppercase tracking-wide text-faint", full ? "max-2xl:hidden" : ""].join(" ")}>{t("indicators")}</span>
+                <span aria-hidden="true" className={["mr-0.5 h-6 w-px bg-border", full ? "max-2xl:hidden" : ""].join(" ")} />
                 {INDICATORS.map((id) => {
                   const on = indicatorsOn.includes(id)
                   return (
@@ -626,9 +668,38 @@ export function TradingDesk({
                 })}
               </div>
             </div>
+            </div>
 
+            {/* Fullscreen: messages in short lines between the toolbar and the chart. */}
+            <div className={full ? "col-span-full" : undefined}>
+            {full && (error || notice || bust) && (
+              <div className="flex flex-col gap-1 border-b border-border px-2 py-1 text-xs">
+                {error && (
+                  <p role="alert" className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="flex-1">{error}</span>
+                    <DismissButton label={t("dismiss")} onClick={() => setError(null)} />
+                  </p>
+                )}
+                {notice && (
+                  <p role="status" className="flex items-center gap-2">
+                    <Rex size={20} mood="thinking" className="shrink-0" />
+                    <span className="flex-1">{notice}</span>
+                    <DismissButton label={t("dismiss")} onClick={() => setNotice(null)} />
+                  </p>
+                )}
+                {bust && (
+                  <p className="flex items-center gap-2">
+                    <span className="flex-1 font-semibold">{t("bustTitle", { n: view.account.number })}</span>
+                    <Link href="/akun-latihan" className="flex min-h-11 items-center gap-1 font-semibold text-primary">
+                      {t("seeReview")} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </p>
+                )}
+              </div>
+            )}
             {confirmClear && (
-              <div role="alertdialog" aria-label={t("clear")} className="pop-in mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
+              <div role="alertdialog" aria-label={t("clear")} className={["pop-in flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm", full ? "m-1" : "mt-2"].join(" ")}>
                 <span className="flex-1">{t("clearConfirm", { n: desk.drawings.length, pair: desk.pair })}</span>
                 <button type="button" onClick={clearAll} className="btn btn-sm">
                   {t("clearYes")}
@@ -639,8 +710,10 @@ export function TradingDesk({
               </div>
             )}
 
-            {/* Market status and the forming candle's countdown. */}
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-live="polite">
+            </div>
+
+            {/* Market status and the forming candle's countdown (fullscreen: FullHud). */}
+            <div className={full ? "hidden" : "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"} aria-live="polite">
               <span className={["inline-flex items-center gap-1.5 font-semibold", open ? "text-foreground" : "text-muted-foreground"].join(" ")}>
                 <span aria-hidden="true" className={["h-2 w-2 rounded-full", open ? "bg-primary" : "bg-faint"].join(" ")} />
                 {open ? t("marketOpen") : t("marketClosed")}
@@ -648,7 +721,7 @@ export function TradingDesk({
               {open && left !== null && (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("closesIn", { time: `${pad2(Math.floor(left / 60))}:${pad2(left % 60)}` })}
+                  {t("closesIn", { time: mmss(left) })}
                 </span>
               )}
               {!open && opensIn !== null && (
@@ -667,7 +740,8 @@ export function TradingDesk({
               )}
             </div>
 
-            <div className="mt-2">
+            <div className={full ? "relative col-start-1 row-start-3 min-h-0 min-w-0" : "mt-2"}>
+              {full && colorPicker}
               {chart && candles.length > 0 ? (
                 <LiveChart
                   pair={desk.pair}
@@ -688,10 +762,14 @@ export function TradingDesk({
                   onCommit={commit}
                   onToolDone={() => setTool("select")}
                   drawColor={drawColor}
-                  tall={full}
+                  fill={full}
+                  header={hud}
                 />
               ) : (
-                <p className="flex h-[320px] items-center justify-center rounded-xl bg-inset text-sm text-muted-foreground">{t("noData")}</p>
+                <>
+                  {hud && <div className="absolute left-2 top-1 font-mono">{hud}</div>}
+                  <p className={["flex items-center justify-center bg-inset text-sm text-muted-foreground", full ? "h-full" : "h-[320px] rounded-xl"].join(" ")}>{t("noData")}</p>
+                </>
               )}
             </div>
             {!full && (
@@ -704,6 +782,7 @@ export function TradingDesk({
             )}
           </section>
 
+          <div className={rest}>
           {notice && (
             <p role="status" className="flex items-start gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
               <Rex size={28} mood="thinking" className="shrink-0" />
@@ -768,9 +847,20 @@ export function TradingDesk({
             askRex={askRex}
             onReview={(id, answer: ReviewAnswer, note) => call("review", { trade: id, answer, note: note || null })}
           />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4">
+        {/* Fullscreen: only the order panel, at the right of the chart, or a sheet over it on phones. */}
+        <div
+          className={
+            !full
+              ? "flex flex-col gap-4"
+              : panelOpen
+                ? "absolute inset-x-0 bottom-0 z-20 flex max-h-[70dvh] flex-col gap-2 overflow-y-auto overscroll-contain rounded-t-2xl border-t border-border bg-background p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:row-start-3 md:max-h-none md:w-[340px] md:rounded-none md:border-l md:border-t-0"
+                : "hidden"
+          }
+        >
+          <div className={rest}>
           {graduated && (
             <section className="glass-card relative overflow-hidden rounded-2xl border-primary/40 p-4">
               <Confetti />
@@ -798,7 +888,9 @@ export function TradingDesk({
               </div>
             </section>
           )}
-          {tips.current && <RexTipCard id={tips.current} onDismiss={tips.dismiss} />}
+          </div>
+          {/* Fullscreen: tips wait in the queue, so the order form is what opens. */}
+          {!full && tips.current && <RexTipCard id={tips.current} onDismiss={tips.dismiss} />}
 
           {side && !position && (market && quotable ? (
             <OrderPanel
@@ -815,11 +907,13 @@ export function TradingDesk({
               suggestedPips={suggestedPips}
             />
           ) : (
-            <p className="glass-card rounded-2xl p-4 text-sm text-muted-foreground">
-              {quotable ? t("marketClosed") : t("costsMissing", { pair: desk.pair })}
+            <p className="glass-card flex items-center gap-2 rounded-2xl p-4 text-sm text-muted-foreground">
+              <span className="flex-1">{quotable ? t("marketClosed") : t("costsMissing", { pair: desk.pair })}</span>
+              {full && <DismissButton label={t("dismiss")} onClick={() => setSide(null)} />}
             </p>
           ))}
 
+          <div className={rest}>
           {position && position.pair !== desk.pair && (
             <p className="glass-card flex flex-wrap items-center gap-2 rounded-2xl p-4 text-sm">
               <span className="flex-1">{t("positionOn", { pair: position.pair })}</span>
@@ -829,7 +923,7 @@ export function TradingDesk({
             </p>
           )}
           {/* data-tour-busy: no guided tour starts over an open trade (components/tour/tour-dom.ts). */}
-          <div data-tour-busy={position ? "" : undefined} className="contents">
+          <div data-tour-busy={position ? "" : undefined} className={rest}>
             <OpenTrades
               trades={view.open}
               pair={position?.pair ?? desk.pair}
@@ -842,8 +936,17 @@ export function TradingDesk({
           </div>
           <AccountPanel view={view} />
           <StageCard view={view} />
+          </div>
         </div>
       </div>
     </div>
+  )
+}
+
+function DismissButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="-my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
+      <X className="h-4 w-4" aria-hidden="true" />
+    </button>
   )
 }
